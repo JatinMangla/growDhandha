@@ -81,21 +81,54 @@ with no fake address, `hreflang` for `/hi`, answer-first articles, and IndexNow.
 
 ## Not done yet, and why
 
-### Needs a domain (the owner hasn't bought one yet)
+### The domain move (`jatinmangla.in`, in progress since 2026-12-04)
 
-**Buy the domain before any link-building.** Every backlink earned now points at
-`grow-dhandha-three.vercel.app`, and has to survive a redirect later.
+`jatinmangla.in` was bought 2026-12-03, registered through Hostinger, DNS on Hostinger
+nameservers (`atlas`/`hyperion.dns-parking.com`), apex on an A record to Vercel.
 
-When the domain arrives:
-1. In Vercel, go to **Settings → Domains**. Add the domain, then edit `grow-dhandha-three.vercel.app`
-   to **Redirect to** the new domain (308).
-2. Set `NEXT_PUBLIC_SITE_URL` to the new origin and redeploy. Canonicals, the sitemap, OG images and
-   JSON-LD all follow it.
-3. In Search Console, add the new domain property and use **Settings → Change of address** from the
-   old property. Resubmit the sitemap. Bing has a similar site-move tool.
-4. Update the links you control (LinkedIn, GitHub, the Life portfolio, Google Business Profile) to
-   the new domain.
-5. Run `node scripts/indexnow.mjs https://<domain>`.
+A caution worth keeping: the domain was first added to Vercel as a **308 redirect to
+`grow-dhandha-three.vercel.app`**, which is what Vercel offers by default when the project already
+has a production domain. The domain resolved and held a valid certificate, so it looked correct,
+but every visitor was bounced to the old URL. If the apex ever serves someone else's hostname,
+check `redirect` on the project domain before touching DNS.
+
+1. [x] In Vercel, **Settings → Domains**, `jatinmangla.in` set to **No Redirect** so it serves the site.
+2. [x] `www.jatinmangla.in` added as a 308 redirect to the apex. Hostinger already had a `www`
+   CNAME, so it verified immediately. Pointing that CNAME at `cname.vercel-dns.com` instead of
+   `grow-dhandha-three.vercel.app` is tidier but optional (`ipStatus: optional-change`).
+3. [x] `NEXT_PUBLIC_SITE_URL` set to `https://jatinmangla.in` and production redeployed.
+   `resolveSiteUrl()` prefers it over Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, so this is what
+   moves canonicals, hreflang, the sitemap, `robots.txt`, OG images and every JSON-LD `@id`.
+   **`NEXT_PUBLIC_*` is inlined at build time, so the redeploy is not optional.**
+4. [x] `grow-dhandha-three.vercel.app` 308s to the apex. Done **in code**, not in the dashboard:
+   `legacyHosts` in `src/data/redirects.ts` plus the host-matched rule in `next.config.ts`. Vercel's
+   own "Redirect to" field would have done the same job; the code version was chosen because it is
+   reviewable, testable and self-documenting for whoever reads the repo next. Verified against a
+   production build: `/` and `/services/crm?utm_source=x` both 308 with the query intact, while the
+   branch alias and the apex still answer 200.
+5. [ ] In Search Console, add the new domain property and use **Settings → Change of address** from
+   the old property. Resubmit the sitemap. Bing has a similar site-move tool.
+6. [ ] Update the links you control (LinkedIn, GitHub, the Life portfolio, Google Business Profile)
+   to the new domain.
+7. [ ] Run `node scripts/indexnow.mjs https://jatinmangla.in`.
+
+**Link-building can start once this PR is deployed.** Point new links at `https://jatinmangla.in`.
+
+### Domain-level mail security (set by Hostinger, and it will block outreach)
+
+Hostinger shipped the domain locked down for mail, which is right for a domain that sends none:
+
+| Record | Value | Meaning |
+|---|---|---|
+| TXT `jatinmangla.in` | `v=spf1 -all` | No host may send mail as this domain |
+| TXT `_dmarc` | `v=DMARC1; p=reject` | Reject anything that fails |
+| MX | `0 .` | Null MX (RFC 7505): the domain receives no mail |
+
+Nothing to fix for the website. But **these three records must change before any email is sent
+from `@jatinmangla.in`** — cold outreach or the Resend `CONTACT_FROM_EMAIL` sender — or every
+message is rejected outright, and a domain that collects `p=reject` failures burns its reputation
+fast. Adding the sender means a real SPF `include:`, DKIM keys from the provider, and relaxing
+`p=reject` to `p=none` while warming up.
 
 ### Needs Search Console data (weeks of it)
 
