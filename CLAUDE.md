@@ -183,6 +183,41 @@ only warns on performance.
 
 The homepage is static, so env changes need a redeploy.
 
+## Business email (set up 2026-12-05)
+
+`hi@jatinmangla.in` is the public address and the value of `site.email`. The mailbox behind it is
+**Zoho Mail, Forever Free plan, US data centre** (`mailadmin.zoho.com` — the account already existed
+there, so the India DC was not an option). `jatin@` is the real mailbox and admin login; `hi@` and
+`accounts@` are aliases into it.
+
+The mail DNS lives at **Hostinger** (`jatinmangla.in` uses `*.dns-parking.com` nameservers; the
+plugin Hostinger MCP server writes it). Current records, all verified passing (SPF, DKIM and DMARC
+all `PASS` in a real Gmail delivery test on 2026-12-05):
+
+| Name | Type | Value |
+|---|---|---|
+| `@` | MX | `10 mx.zoho.com`, `20 mx2.zoho.com`, `50 mx3.zoho.com` |
+| `@` | TXT | `v=spf1 include:zoho.com ~all` |
+| `@` | TXT | `google-site-verification=_KGMm…` — **Search Console; deleting it un-verifies the property** |
+| `@` | TXT | `zoho-verification=zb44987179.zmverify.zoho.com` |
+| `zmail._domainkey` | TXT | `v=DKIM1; k=rsa; p=MIGfMA0…` |
+| `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:jatin@jatinmangla.in; fo=1` |
+
+- The domain previously shipped Hostinger's "no mail" defaults — a **null MX** (`0 .`), `v=spf1 -all`
+  and `p=reject`. All three had to go. Don't reinstate them.
+- **Never write the apex TXT records with `overwrite: true` without re-listing them first**: they
+  share one name and type, so a partial write drops the Search Console and verification records.
+- Free plan limits that shape decisions: **no IMAP/POP** (so the Zoho app is the only phone client,
+  not Gmail), 5 GB, 5 users, forwarding restricted. Mail Lite (about ₹59/user/month, annual) lifts
+  them if the no-IMAP restriction starts to hurt.
+- **Zoho Mail's usage policy forbids bulk, marketing and automated mail.** Manual one-to-one
+  outreach is fine; cold-email sequences through a tool are not, and would risk the mailbox that
+  client mail arrives in. Cold outreach belongs on a separate domain with its own mailbox.
+- When Resend is set up (owner checklist 4), verify **`send.jatinmangla.in`**, not the apex, so its
+  SPF and DKIM stay independent of Zoho's.
+- DMARC is at `p=quarantine` deliberately: raise it to `p=reject` after a few weeks of clean
+  `rua` reports.
+
 ## Decisions already made (don't re-litigate)
 
 - **Employer work stays.** Jatin has permission from AAPNA Infotech to show Mera Monitor and the
@@ -225,6 +260,8 @@ The homepage is static, so env changes need a redeploy.
    `cloud.umami.is` script is confirmed loading in production. Worth checking the site's domain in
    the Umami dashboard still says `jatinmangla.in` after the move.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
+   `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
+   `send.jatinmangla.in` (see "Business email").
 5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app

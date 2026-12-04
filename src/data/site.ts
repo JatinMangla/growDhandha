@@ -48,7 +48,7 @@ export const site = {
   },
   phone: '+919540151718',
   phoneDisplay: '+91 95401 51718',
-  email: 'jatinmangla123@gmail.com',
+  email: 'hi@jatinmangla.in',
   currentEmployer: 'AAPNA Infotech',
   yearsExperience: 5,
   education: 'Galgotias University',
@@ -77,7 +77,7 @@ export function whatsappLink(message: string): string {
  * that always says everything is new, which costs credibility on exactly the
  * freshness signal we want to be trusted on.
  */
-export const contentUpdatedAt = '2026-09-30';
+export const contentUpdatedAt = '2026-12-05';
 
 /** When /privacy last changed in substance — bump it when the practices do. */
 export const privacyUpdatedAt = '2026-09-24';
