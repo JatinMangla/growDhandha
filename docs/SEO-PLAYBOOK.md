@@ -81,7 +81,7 @@ with no fake address, `hreflang` for `/hi`, answer-first articles, and IndexNow.
 
 ## Not done yet, and why
 
-### The domain move (`jatinmangla.in`, in progress since 2026-12-04)
+### The domain move (`jatinmangla.in`, done 2026-12-05)
 
 `jatinmangla.in` was bought 2026-12-03, registered through Hostinger, DNS on Hostinger
 nameservers (`atlas`/`hyperion.dns-parking.com`), apex on an A record to Vercel.
@@ -110,10 +110,22 @@ check `redirect` on the project domain before touching DNS.
    with the query preserved; the apex answers 200; `www` reaches the apex in a single hop. The
    branch alias answers 302 to `vercel.com/sso-api`, which is Vercel's deployment protection and
    not this rule — proof the exact-host match left previews alone.
-5. [ ] In Search Console, add the new domain property and use **Settings → Change of address** from
-   the old property. Resubmit the sitemap. Bing has a similar site-move tool.
-6. [ ] Update the links you control (LinkedIn, GitHub, the Life portfolio, Google Business Profile)
-   to the new domain.
+5. [x] Search Console: a **Domain** property for `jatinmangla.in`, verified 2026-12-05 by a TXT
+   record on the apex (`google-site-verification=_KGMmvyKLq3yUYh6H15hcVsq-tmoS536K79quM5gNHM`,
+   confirmed resolving), so it covers `www` and every subdomain. Sitemap submitted. Bing added by
+   **Import from Google Search Console**, which needs no second record.
+   **Change of address was not possible, and that is fine.** It needs a verified old property, and
+   `grow-dhandha-three.vercel.app` can no longer be verified: meta-tag verification fails on a host
+   that 308s away, and DNS verification needs `vercel.app`, which we do not own. The 308s carry the
+   same signal, just more slowly. Do not delete the TXT record — that un-verifies the property.
+6. [x] Links the owner controls, as far as he wants them: the **repo About** box points at
+   `https://jatinmangla.in/services` with a description. **LinkedIn was deliberately left alone** —
+   it is his employee profile, not a freelance one. The Life portfolio and a Google Business Profile
+   are still untouched (checklist 8 and 8b in `CLAUDE.md`).
+   **Every GitHub link is `nofollow`** — verified in the rendered page HTML
+   (`rel="noopener noreferrer nofollow"`), and GitHub applies it to README links too, since all of
+   it is user-generated content. So GitHub buys discovery and referral traffic, not authority, and
+   the Life portfolio is the only link on the owner's list that would pass any.
 7. [x] `node scripts/indexnow.mjs https://jatinmangla.in` — 18 URLs submitted, HTTP 202, on
    2026-12-04. The key file at `/4f79d25c0a997cce966a7dc2411d4658.txt` serves 200 on the new
    domain, which IndexNow fetches to prove control; it must stay published. Re-run after any deploy
@@ -155,7 +167,7 @@ homepage.
 | Source | Status | Notes |
 |---|---|---|
 | Life portfolio (life-puce-kappa.vercel.app) | ☐ | Owner controls it. Link to `/services` with anchor text like "websites and software for small businesses". |
-| GitHub profile README and showcased repo READMEs | ☐ | "Built by Jatin Mangla — [web & app development](…/services)". |
+| GitHub profile README and showcased repo READMEs | ☐ | "Built by Jatin Mangla — [web & app development](…/services)". `nofollow`, like everything on GitHub, so this is for discovery and referrals, not authority. The repo About box already points at `/services`. |
 | LinkedIn (Featured section and About) | ☐ | Mostly nofollow, but it sends people and helps entity recognition. |
 | Google Business Profile website field | ☐ | Service area, no address. |
 | Every client site's footer | ☐ | A small "Website by Jatin Mangla" link to `/services/business-website`, with the client's agreement. |

@@ -221,18 +221,23 @@ The homepage is static, so env changes need a redeploy.
 1. [ ] Install Node 22 LTS locally, then upgrade Vitest (see the environment notes).
 2. [x] Merge the `finish-followups` PR. [x] Merge the `seo-playbook` PR (#4, `6ed6977`).
    [x] Close PR #1 (closed, not merged, as decided below).
-3. [ ] Umami: create the site, set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel (Production), redeploy.
+3. [x] Umami: site created and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set in Vercel (Production). The
+   `cloud.umami.is` script is confirmed loading in production. Worth checking the site's domain in
+   the Umami dashboard still says `jatinmangla.in` after the move.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
 5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
-7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04, with the vercel.app host 308ing to it in
-   code (verified in production) and IndexNow submitted. **Still open:** the Search Console change
-   of address, and updating the links you control (LinkedIn, GitHub, the Life portfolio). Full
-   state in "The domain move" in `docs/SEO-PLAYBOOK.md`.
-8. [ ] Search Console and Bing on `https://jatinmangla.in`, via the meta-tag variables. Then a Google
-   Business Profile (service area, no address).
-8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md` (the Life
-   portfolio and GitHub READMEs first; he controls those).
+7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
+   host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
+   verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: it is an employee
+   profile. Full state in "The domain move" in `docs/SEO-PLAYBOOK.md`.
+8. [x] Search Console (**Domain** property, DNS TXT) and Bing (imported from Search Console), both on
+   `jatinmangla.in` as of 2026-12-05 — so the meta-tag variables stayed empty and are not needed.
+   **The apex TXT record must stay**: deleting it un-verifies the property.
+   [ ] Still open: a Google Business Profile (service area, no address).
+8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md`. Note that
+   **GitHub links are all `nofollow`** (verified), READMEs included, so they bring visitors but no
+   authority — the Life portfolio is the only one he controls that would pass any.
 9. [ ] Add `showcase` topics on GitHub, and project screenshots in `public/projects/`.
 10. [ ] A photo of Jatin (then add it to the hero or WhyMe section), and real testimonials in
     `src/data/testimonials.ts`.
