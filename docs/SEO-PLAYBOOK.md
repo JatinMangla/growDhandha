@@ -134,21 +134,28 @@ check `redirect` on the project domain before touching DNS.
 **Link-building can start now.** Point new links at `https://jatinmangla.in`, and prefer
 `/services` and the individual service pages over the homepage.
 
-### Domain-level mail security (set by Hostinger, and it will block outreach)
+### Domain-level mail security (done 2026-12-05)
 
-Hostinger shipped the domain locked down for mail, which is right for a domain that sends none:
+Hostinger had shipped the domain locked down for mail, which is right for a domain that sends
+none: `v=spf1 -all`, `v=DMARC1; p=reject`, and a null MX (`0 .`, RFC 7505). All three had to go
+before `@jatinmangla.in` could send or receive anything. They are replaced, and a real delivery
+to Gmail now returns `SPF: PASS`, `DKIM: PASS with domain jatinmangla.in`, `DMARC: PASS`.
 
-| Record | Value | Meaning |
-|---|---|---|
-| TXT `jatinmangla.in` | `v=spf1 -all` | No host may send mail as this domain |
-| TXT `_dmarc` | `v=DMARC1; p=reject` | Reject anything that fails |
-| MX | `0 .` | Null MX (RFC 7505): the domain receives no mail |
+The mailbox is Zoho Mail (free plan, US data centre); `hi@jatinmangla.in` is the public address.
+The records and the traps are in "Business email" in `CLAUDE.md` — read that before touching DNS,
+because the apex TXT records share one name and a careless overwrite drops the Search Console
+verification.
 
-Nothing to fix for the website. But **these three records must change before any email is sent
-from `@jatinmangla.in`** — cold outreach or the Resend `CONTACT_FROM_EMAIL` sender — or every
-message is rejected outright, and a domain that collects `p=reject` failures burns its reputation
-fast. Adding the sender means a real SPF `include:`, DKIM keys from the provider, and relaxing
-`p=reject` to `p=none` while warming up.
+Two things still to do:
+
+- **Raise DMARC to `p=reject`** once a few weeks of `rua` reports at `jatin@` come back clean. It
+  sits at `p=quarantine` while the mailbox is new.
+- **Verify `send.jatinmangla.in`, not the apex, in Resend** when `CONTACT_FROM_EMAIL` is set, so
+  the transactional sender's SPF and DKIM stay independent of Zoho's.
+
+Cold outreach still does not belong on this domain. Zoho's usage policy forbids bulk and
+automated mail, and a campaign that burns the domain's reputation takes the client inbox and the
+contact form down with it. It needs its own domain and its own mailbox.
 
 ### Needs Search Console data (weeks of it)
 
