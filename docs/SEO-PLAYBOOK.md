@@ -214,4 +214,4 @@ so the playbook is tested against this site and not just believed.
 
 | Date | Page | Action | Before | After (2–4 weeks) |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 2026-12-05 | `/services/ai-features` | Republished for the words buyers actually use. The page sold "AI features" as something bolted into a larger system, so it named neither of the two things people search — a **WhatsApp chatbot** and **automation**. New h1, meta description, intro, outcomes and `forWho`; the in-text anchor from `/services/custom-software` went from "AI features" to "AI and automation". URL unchanged, so no redirect. | No impressions yet (site too new for Search Console data) | — |

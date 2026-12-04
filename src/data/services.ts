@@ -157,7 +157,7 @@ export const services: Service[] = [
       headline: 'Custom business software, built around how you work',
       summary: `Turn paper registers and shared Excel sheets into simple screens with your rules built in. No per-user licence fees. Fixed quote, from ${customFrom}.`,
       intro: [
-        'Every business has a process no ready-made app quite fits: an approval that happens on paper, a register copied into Excel every evening, a report someone assembles by hand each month. Custom software turns that work into a simple screen with the rules of your business built in — and, where they genuinely save time, [AI features](/services/ai-features) such as reading bills or answering routine questions.',
+        'Every business has a process no ready-made app quite fits: an approval that happens on paper, a register copied into Excel every evening, a report someone assembles by hand each month. Custom software turns that work into a simple screen with the rules of your business built in — and, where they genuinely save time, [AI and automation](/services/ai-features) such as reading bills or answering routine questions.',
         'It is quoted as a fixed price after we talk, built in stages you can watch on a private link, and it carries no per-user licence fee that grows with your team. Before you commit to anyone, [ask these six questions](/blog/questions-to-ask-a-web-developer).',
       ],
       forWho: [
@@ -172,31 +172,31 @@ export const services: Service[] = [
   },
   {
     id: 'ai-features',
-    title: 'AI-Powered Features',
-    promise: 'Answer customers and sort paperwork without hiring for it.',
+    title: 'AI Chatbots & Automation',
+    promise: 'Answer customers on WhatsApp and sort paperwork without hiring for it.',
     description:
-      'Practical AI, not gimmicks: a chatbot that answers your common questions, or a tool that reads invoices and fills the data itself.',
+      'Practical AI, not gimmicks: a WhatsApp chatbot that answers your common questions, or automation that reads invoices and fills the data itself.',
     outcomes: [
-      'Chat assistant that answers customers 24×7',
-      'Auto-read bills, forms and documents',
+      'WhatsApp or website chatbot that answers customers 24×7',
+      'Reads bills, forms and documents into your system',
+      'Routine follow-ups and reminders sent automatically',
       'Product descriptions and captions written for you',
-      'Smart search across your own records',
     ],
     icon: Sparkles,
     page: {
-      headline: 'Practical AI features for small businesses',
-      summary: `AI that takes over one repetitive job — answering common questions, reading bills, drafting product text — with a person in charge. From ${customFrom}.`,
+      headline: 'WhatsApp chatbots and AI automation for small businesses',
+      summary: `A WhatsApp chatbot that answers customers 24×7, or automation that reads your bills — one repetitive job taken over, with you in charge. From ${customFrom}.`,
       intro: [
-        'AI is useful to a small business when it takes over a specific, repetitive job: answering the same customer questions at midnight, reading the details off a supplier’s bill, or writing a first draft of product descriptions. It is not useful as a gimmick bolted onto a website.',
-        'I add AI where it saves real time, keep a person in charge of anything that matters, and tell you plainly when a simpler solution would do the same job. It usually sits inside a larger system, such as [billing](/services/inventory-billing) or [customer management](/services/crm).',
+        'AI earns its place in a small business when it takes over one specific, repetitive job: answering the same WhatsApp questions at midnight, reading the details off a supplier’s bill, or sending the follow-up everyone forgets. It is not useful as a gimmick bolted onto a website, and I will say so when that is what is being asked for.',
+        'The usual starting points are a chatbot — on WhatsApp or on your own website — that knows only your prices, timings and policies, and automation that moves information between the tools you already use. A person stays in charge of anything that touches money or a promise to a customer. It often sits inside a larger system, such as [billing](/services/inventory-billing) or [customer management](/services/crm), and before you commit to anyone, [ask these six questions](/blog/questions-to-ask-a-web-developer).',
       ],
       forWho: [
-        'Businesses answering the same customer questions all day',
+        'Businesses answering the same customer questions on WhatsApp all day',
         'Teams typing data from bills, forms or documents by hand',
-        'Online sellers who need product descriptions and captions in volume',
+        'Owners losing follow-ups because nobody has the time to send them',
       ],
       tierIds: ['custom'],
-      faqIds: ['timeline', 'payment', 'why-cheap'],
+      faqIds: ['timeline', 'payment', 'why-cheap', 'after-launch'],
       postSlugs: ['questions-to-ask-a-web-developer', 'billing-software-vs-excel'],
     },
   },
