@@ -207,6 +207,10 @@ The homepage is static, so env changes need a redeploy.
 - **PR #3** (`finish-followups`, merged): Playwright and axe browser tests, Lighthouse CI budgets,
   the Hindi page, the prefetch fix, a clean reinstall, and an honest performance section in the
   README.
+- **PR #5** (`domain-live`, merged 2026-12-04, `10838d0`): the move to `jatinmangla.in`. The domain
+  had been attached in Vercel as a 308 **to** the old vercel.app URL, so it resolved with a valid
+  certificate while bouncing every visitor away. Fixed, `www` added, `NEXT_PUBLIC_SITE_URL` moved,
+  and the old host now 308s to the apex from `legacyHosts` in `src/data/redirects.ts`.
 - **`seo-playbook` branch** (pushed 2026-09-30): applied the PageRank and topical-authority playbook
   (Edward Sturm and David Quaid episode). Service pages and hub, nav to money pages, in-text
   cluster links, `/about`, a redirects mechanism, the title-length fix, Bing verification,
@@ -216,14 +220,15 @@ The homepage is static, so env changes need a redeploy.
 
 1. [ ] Install Node 22 LTS locally, then upgrade Vitest (see the environment notes).
 2. [x] Merge the `finish-followups` PR. [x] Merge the `seo-playbook` PR (#4, `6ed6977`).
-   [ ] Close PR #1.
+   [x] Close PR #1 (closed, not merged, as decided below).
 3. [ ] Umami: create the site, set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel (Production), redeploy.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
 5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
-7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04, with the vercel.app host redirecting to it
-   in code. **Still open:** the Search Console change of address. Full state in "The domain move"
-   in `docs/SEO-PLAYBOOK.md`.
+7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04, with the vercel.app host 308ing to it in
+   code (verified in production) and IndexNow submitted. **Still open:** the Search Console change
+   of address, and updating the links you control (LinkedIn, GitHub, the Life portfolio). Full
+   state in "The domain move" in `docs/SEO-PLAYBOOK.md`.
 8. [ ] Search Console and Bing on `https://jatinmangla.in`, via the meta-tag variables. Then a Google
    Business Profile (service area, no address).
 8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md` (the Life

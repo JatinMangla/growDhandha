@@ -105,14 +105,22 @@ check `redirect` on the project domain before touching DNS.
    own "Redirect to" field would have done the same job; the code version was chosen because it is
    reviewable, testable and self-documenting for whoever reads the repo next. Verified against a
    production build: `/` and `/services/crm?utm_source=x` both 308 with the query intact, while the
-   branch alias and the apex still answer 200.
+   branch alias and the apex still answer 200. Merged as `10838d0` and **confirmed live in
+   production on 2026-12-04**: `/`, `/blog` and `/services/crm?utm_source=test` all 308 to the apex
+   with the query preserved; the apex answers 200; `www` reaches the apex in a single hop. The
+   branch alias answers 302 to `vercel.com/sso-api`, which is Vercel's deployment protection and
+   not this rule — proof the exact-host match left previews alone.
 5. [ ] In Search Console, add the new domain property and use **Settings → Change of address** from
    the old property. Resubmit the sitemap. Bing has a similar site-move tool.
 6. [ ] Update the links you control (LinkedIn, GitHub, the Life portfolio, Google Business Profile)
    to the new domain.
-7. [ ] Run `node scripts/indexnow.mjs https://jatinmangla.in`.
+7. [x] `node scripts/indexnow.mjs https://jatinmangla.in` — 18 URLs submitted, HTTP 202, on
+   2026-12-04. The key file at `/4f79d25c0a997cce966a7dc2411d4658.txt` serves 200 on the new
+   domain, which IndexNow fetches to prove control; it must stay published. Re-run after any deploy
+   that changes content.
 
-**Link-building can start once this PR is deployed.** Point new links at `https://jatinmangla.in`.
+**Link-building can start now.** Point new links at `https://jatinmangla.in`, and prefer
+`/services` and the individual service pages over the homepage.
 
 ### Domain-level mail security (set by Hostinger, and it will block outreach)
 
