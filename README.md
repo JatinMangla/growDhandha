@@ -313,7 +313,7 @@ that policy; the browser console names anything it blocks.
 
 | Name                                   | Required | Value                                                    |
 | -------------------------------------- | -------- | -------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`                 | yes      | The live URL, e.g. `https://grow-dhandha-three.vercel.app` — no trailing slash |
+| `NEXT_PUBLIC_SITE_URL`                 | yes      | The live URL, e.g. `https://jatinmangla.in` — no trailing slash |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`          | yes      | International format, digits only: `919540151718`        |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | no       | Google Search Console token (works before a domain)       |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION`   | no       | Bing Webmaster Tools `msvalidate.01` token                |

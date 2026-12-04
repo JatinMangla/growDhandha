@@ -10,7 +10,9 @@ change to architecture, conventions, decisions or open items.
 **growDhandha**: the marketing site of Jatin Mangla, a freelance web and mobile developer in Delhi
 selling to Indian small businesses. It has one job: turn a visitor into a WhatsApp message.
 
-- Live: https://grow-dhandha-three.vercel.app (Vercel, region `bom1`). No custom domain yet.
+- Live: **https://jatinmangla.in** (Vercel, region `bom1`), bought 2026-12-03 and primary since
+  2026-12-04. `www` 308-redirects to the apex. `grow-dhandha-three.vercel.app` still serves the site
+  and **must be set to redirect to the apex** (dashboard, owner checklist step 7).
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
   Work on a branch and let the owner merge the PR (that is how the last two changes shipped).
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
@@ -209,14 +211,17 @@ The homepage is static, so env changes need a redeploy.
 ## Owner checklist (things only Jatin can do; ask about progress)
 
 1. [ ] Install Node 22 LTS locally, then upgrade Vitest (see the environment notes).
-2. [x] Merge the `finish-followups` PR. [ ] Merge the `seo-playbook` PR. [ ] Close PR #1.
+2. [x] Merge the `finish-followups` PR. [x] Merge the `seo-playbook` PR (#4, `6ed6977`).
+   [ ] Close PR #1.
 3. [ ] Umami: create the site, set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` in Vercel (Production), redeploy.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
 5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
-7. [ ] Buy a domain **before any link-building**, then follow "Needs a domain" in
-   `docs/SEO-PLAYBOOK.md` (vercel.app → domain redirect, change of address).
-8. [ ] Search Console and Bing now, on the vercel.app URL, via the meta-tag variables. Then a Google
+7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04. **Still open, and blocking link-building:**
+   set `grow-dhandha-three.vercel.app` to **Redirect to** `jatinmangla.in` (308) in Vercel →
+   Settings → Domains, then do the change of address. Full state in "The domain move" in
+   `docs/SEO-PLAYBOOK.md`.
+8. [ ] Search Console and Bing on `https://jatinmangla.in`, via the meta-tag variables. Then a Google
    Business Profile (service area, no address).
 8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md` (the Life
    portfolio and GitHub READMEs first; he controls those).
