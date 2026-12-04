@@ -24,3 +24,32 @@ export type Redirect = {
 };
 
 export const redirects: Redirect[] = [];
+
+/**
+ * The one origin the site is allowed to answer on. Everything else hands over.
+ *
+ * Deliberately a literal, not `siteUrl` from site.ts: that value falls back to
+ * Vercel's host and then to `http://localhost:3000` when
+ * `NEXT_PUBLIC_SITE_URL` is unset, which it is during `npm run build` in CI.
+ * A redirect target resolved from an absent env var would ship a rule
+ * pointing at localhost. A canonical host is a fixed fact, so it is written
+ * once, here.
+ */
+export const canonicalOrigin = 'https://jatinmangla.in';
+
+/**
+ * Hostnames that used to serve the site and now 308 to `canonicalOrigin`.
+ *
+ * `grow-dhandha-three.vercel.app` was the only public URL until
+ * 2026-12-04 and still holds whatever history and links the site earned, so
+ * it redirects rather than being switched off. Without this both hostnames
+ * answer 200 and Google is free to index the site twice and split its
+ * authority between the copies.
+ *
+ * Preview and branch aliases (`grow-dhandha-*-jatinmanglas-projects.vercel.app`,
+ * `grow-dhandha-git-main-*`) are matched by exact host and so are untouched —
+ * previews must keep working on their own URLs.
+ *
+ * Entries stay forever, for the same reason as `redirects` above.
+ */
+export const legacyHosts: string[] = ['grow-dhandha-three.vercel.app'];

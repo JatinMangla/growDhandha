@@ -100,15 +100,19 @@ check `redirect` on the project domain before touching DNS.
    `resolveSiteUrl()` prefers it over Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, so this is what
    moves canonicals, hreflang, the sitemap, `robots.txt`, OG images and every JSON-LD `@id`.
    **`NEXT_PUBLIC_*` is inlined at build time, so the redeploy is not optional.**
-4. [ ] Edit `grow-dhandha-three.vercel.app` to **Redirect to** `jatinmangla.in` (308). Until this is
-   done both hostnames return 200 and the site is indexable twice over.
+4. [x] `grow-dhandha-three.vercel.app` 308s to the apex. Done **in code**, not in the dashboard:
+   `legacyHosts` in `src/data/redirects.ts` plus the host-matched rule in `next.config.ts`. Vercel's
+   own "Redirect to" field would have done the same job; the code version was chosen because it is
+   reviewable, testable and self-documenting for whoever reads the repo next. Verified against a
+   production build: `/` and `/services/crm?utm_source=x` both 308 with the query intact, while the
+   branch alias and the apex still answer 200.
 5. [ ] In Search Console, add the new domain property and use **Settings → Change of address** from
    the old property. Resubmit the sitemap. Bing has a similar site-move tool.
 6. [ ] Update the links you control (LinkedIn, GitHub, the Life portfolio, Google Business Profile)
    to the new domain.
 7. [ ] Run `node scripts/indexnow.mjs https://jatinmangla.in`.
 
-**Link-building can start once step 4 is done**, not before.
+**Link-building can start once this PR is deployed.** Point new links at `https://jatinmangla.in`.
 
 ### Domain-level mail security (set by Hostinger, and it will block outreach)
 

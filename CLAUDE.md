@@ -11,8 +11,7 @@ change to architecture, conventions, decisions or open items.
 selling to Indian small businesses. It has one job: turn a visitor into a WhatsApp message.
 
 - Live: **https://jatinmangla.in** (Vercel, region `bom1`), bought 2026-12-03 and primary since
-  2026-12-04. `www` 308-redirects to the apex. `grow-dhandha-three.vercel.app` still serves the site
-  and **must be set to redirect to the apex** (dashboard, owner checklist step 7).
+  2026-12-04. `www` and the old `grow-dhandha-three.vercel.app` both 308 to the apex.
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
   Work on a branch and let the owner merge the PR (that is how the last two changes shipped).
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
@@ -93,6 +92,11 @@ only warns on performance.
     can be an object after `seoTitle()`.
   - **Republishing a page:** follow the header of `src/data/redirects.ts`. Permanent redirects,
     never chained.
+  - **One origin.** `src/data/redirects.ts` also holds `canonicalOrigin` and `legacyHosts`;
+    `next.config.ts` turns the latter into host-matched 308s, so the old vercel.app URL hands every
+    path to the domain. `canonicalOrigin` is a literal on purpose — deriving it from `siteUrl` would
+    resolve to `localhost` in a build with no `NEXT_PUBLIC_SITE_URL`. Hosts are matched exactly so
+    preview aliases keep serving; `src/data/__tests__/redirects.test.ts` guards all of this.
   - **`/about`** is the author page (E-E-A-T). Bylines link to it, and `Person` in `JsonLd.tsx` is
     exported and reused there.
 - **Projects** (`src/data/projects.ts`) have `kind: 'product' | 'client' | 'employer'`, shown on
@@ -217,10 +221,9 @@ The homepage is static, so env changes need a redeploy.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
 5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
-7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04. **Still open, and blocking link-building:**
-   set `grow-dhandha-three.vercel.app` to **Redirect to** `jatinmangla.in` (308) in Vercel →
-   Settings → Domains, then do the change of address. Full state in "The domain move" in
-   `docs/SEO-PLAYBOOK.md`.
+7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04, with the vercel.app host redirecting to it
+   in code. **Still open:** the Search Console change of address. Full state in "The domain move"
+   in `docs/SEO-PLAYBOOK.md`.
 8. [ ] Search Console and Bing on `https://jatinmangla.in`, via the meta-tag variables. Then a Google
    Business Profile (service area, no address).
 8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md` (the Life

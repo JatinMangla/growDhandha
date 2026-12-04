@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import { redirects } from './src/data/redirects';
+import { canonicalOrigin, legacyHosts, redirects } from './src/data/redirects';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -59,9 +59,23 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
-  /** Republished pages keep the links their old URLs earned (src/data/redirects.ts). */
   async redirects() {
-    return redirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true }));
+    return [
+      /**
+       * One site, one origin: the old vercel.app host hands every path to the
+       * domain (src/data/redirects.ts). Matched on the exact `host` header, so
+       * preview and branch aliases keep serving normally. Next preserves the
+       * query string, and `/:path*` also matches the bare `/`.
+       */
+      ...legacyHosts.map((host) => ({
+        source: '/:path*',
+        has: [{ type: 'host' as const, value: host }],
+        destination: `${canonicalOrigin}/:path*`,
+        permanent: true,
+      })),
+      /** Republished pages keep the links their old URLs earned (src/data/redirects.ts). */
+      ...redirects.map(({ from, to }) => ({ source: from, destination: to, permanent: true })),
+    ];
   },
   /**
    * Markdown representations: `/pricing.md`, `/blog/slug.md`, and `/index.md`
