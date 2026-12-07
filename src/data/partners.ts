@@ -8,19 +8,15 @@ import { headlineUsers, stats } from './stats';
  */
 
 /**
- * Terms only the owner can set. A line renders only once its value is filled in,
- * so the page never shows a placeholder or a promise nobody agreed to.
+ * Working terms for agency projects. Payment and ownership follow what the site
+ * already promises direct clients. No rate figure: each project is quoted.
  */
-export const partnerTerms: {
-  /** e.g. "2 working days" */
-  quoteWithin?: string;
-  /** e.g. "twice a week" */
-  updateCadence?: string;
-  /** e.g. "Day rate from ₹…" */
-  rate?: string;
-  /** e.g. "The code is yours once the final invoice is paid." */
-  ownership?: string;
-} = {};
+export const partnerTerms = {
+  quoteWithin: '2 working days',
+  updateCadence: 'at least once a week',
+  rate: 'Fixed price per project, agreed in writing before work starts. Half to start, half on delivery.',
+  ownership: 'The code is yours once the final payment is made.',
+};
 
 export const partnerPage = {
   title: 'White-label web developer for agencies',
@@ -70,11 +66,11 @@ export const partnerSteps = [
   { title: 'You send the brief', body: 'The designs, the scope and your deadline.' },
   {
     title: 'I quote it',
-    body: `A scoped quote and timeline${partnerTerms.quoteWithin ? ` within ${partnerTerms.quoteWithin}` : ''}, before any work starts.`,
+    body: `A scoped quote and timeline within ${partnerTerms.quoteWithin}, before any work starts.`,
   },
   {
     title: 'You review on staging',
-    body: `Progress goes to a staging link${partnerTerms.updateCadence ? `, updated ${partnerTerms.updateCadence}` : ''}. Nothing goes live until you have seen it.`,
+    body: `Progress goes to a staging link, updated ${partnerTerms.updateCadence}. Nothing goes live until you have seen it.`,
   },
   { title: 'I hand over', body: 'The deployed site and the code.' },
 ];

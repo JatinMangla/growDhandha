@@ -56,7 +56,7 @@ function Actions({ cta }: { cta: string }) {
 export default function PartnersPage() {
   // Own products with public code: work an agency can inspect without taking my word for it.
   const openWork = projects.filter((project) => project.kind === 'product' && project.repo);
-  const terms = [partnerTerms.rate, partnerTerms.ownership].filter(Boolean);
+  const terms = [partnerTerms.rate, partnerTerms.ownership];
 
   return (
     <article className="pb-20 pt-28 sm:pb-24 sm:pt-36">
