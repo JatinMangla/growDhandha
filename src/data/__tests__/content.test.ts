@@ -20,6 +20,7 @@ const pages = new Set([
   '/pricing',
   '/blog',
   '/about',
+  '/partners',
   '/privacy',
   '/hi',
   ...services.map((service) => `/services/${service.id}`),

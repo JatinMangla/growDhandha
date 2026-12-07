@@ -17,7 +17,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
   (mobile menu only). Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
-  `/blog/[slug]`, `/about`, `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
+  `/blog/[slug]`, `/about`, `/partners` (for agencies), `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
   sitemap, robots, manifest, icons and OG images.
 
 ## Commands
@@ -26,9 +26,9 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 52 unit, route and content-integrity tests
+npm test            # vitest run: 58 unit, route and content-integrity tests
 npm run build       # production build; run it before claiming a change works
-npm run test:e2e    # playwright: 81 browser tests on port 3100 (needs a build first)
+npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
 ```
 
@@ -99,6 +99,10 @@ only warns on performance.
     preview aliases keep serving; `src/data/__tests__/redirects.test.ts` guards all of this.
   - **`/about`** is the author page (E-E-A-T). Bylines link to it, and `Person` in `JsonLd.tsx` is
     exported and reused there.
+- **`/partners`** pitches white-label work to agencies; copy is in `src/data/partners.ts`. It is
+  linked from the footer only (the header is for small-business buyers), shows no retail prices and
+  has no markdown form. Quote time, update cadence, payment and ownership terms live in
+  `partnerTerms` (defaults chosen 2026-12-07 at the owner's request; no rate figure).
 - **Projects** (`src/data/projects.ts`) have `kind: 'product' | 'client' | 'employer'`, shown on
   the card. Own products come first. Apps behind a private login link `repo`, not `href`. Setting
   `image` swaps the monogram art for a screenshot from `public/projects/`.
@@ -262,7 +266,8 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
    `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
    `send.jatinmangla.in` (see "Business email").
-5. [ ] CareerPilot-AI: change the production `AUTH_PASSWORD` and remove the default from its README.
+5. [x] CareerPilot-AI: production `AUTH_PASSWORD` changed and the default removed (2026-09-26,
+   recorded in that repo's `docs/PROJECT-STATUS.md`).
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
@@ -286,6 +291,8 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
     Mangla").
 13. [ ] Publish new blog posts on different dates, one every 1–2 weeks. All five current posts
     share 2026-09-02.
+14. [ ] Merge `/partners`. The owner confirmed on 2026-12-07 that they are authorised to use the
+    Mera Monitor work there. Check the terms in `partnerTerms` before merging.
 
 ## Code follow-ups (none blocking)
 
