@@ -266,8 +266,10 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
-   verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: it is an employee
-   profile. Full state in "The domain move" in `docs/SEO-PLAYBOOK.md`.
+   verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: the old profile
+   (`jatin-mangla-22435060`) is an employee profile. On 2026-12-07 the site's LinkedIn link moved to
+   `jatinmangla-profile` (PR #10); adding `/services` to that profile is still the owner's call.
+   Full state in "The domain move" in `docs/SEO-PLAYBOOK.md`.
 8. [x] Search Console (**Domain** property, DNS TXT) and Bing (imported from Search Console), both on
    `jatinmangla.in` as of 2026-12-05 — so the meta-tag variables stayed empty and are not needed.
    **The apex TXT record must stay**: deleting it un-verifies the property.

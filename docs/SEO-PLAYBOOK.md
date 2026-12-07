@@ -120,7 +120,8 @@ check `redirect` on the project domain before touching DNS.
    same signal, just more slowly. Do not delete the TXT record — that un-verifies the property.
 6. [x] Links the owner controls, as far as he wants them: the **repo About** box points at
    `https://jatinmangla.in/services` with a description. **LinkedIn was deliberately left alone** —
-   it is his employee profile, not a freelance one. The Life portfolio and a Google Business Profile
+   the old profile was his employee one, not a freelance one. (2026-12-07: the site's LinkedIn link
+   now points at `jatinmangla-profile`; whether to add `/services` to it is still the owner's call.) The Life portfolio and a Google Business Profile
    are still untouched (checklist 8 and 8b in `CLAUDE.md`).
    **Every GitHub link is `nofollow`** — verified in the rendered page HTML
    (`rel="noopener noreferrer nofollow"`), and GitHub applies it to README links too, since all of
