@@ -55,7 +55,7 @@ export const site = {
   responseTime: 'a few hours',
   workingHours: 'Mon–Sat, 10am – 8pm IST',
   socials: {
-    linkedin: 'https://www.linkedin.com/in/jatin-mangla-22435060',
+    linkedin: 'https://www.linkedin.com/in/jatinmangla-profile/',
     github: 'https://github.com/JatinMangla',
     /** The developer portfolio (the `Life` repo) — case studies for technical readers. */
     portfolio: 'https://life-puce-kappa.vercel.app',
