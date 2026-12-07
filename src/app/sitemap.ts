@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     })),
     { url: `${siteUrl}/about`, lastModified: staticUpdated, changeFrequency: 'yearly', priority: 0.5 },
+    { url: `${siteUrl}/partners`, lastModified: staticUpdated, changeFrequency: 'yearly', priority: 0.5 },
     {
       url: `${siteUrl}/pricing`,
       lastModified: staticUpdated,

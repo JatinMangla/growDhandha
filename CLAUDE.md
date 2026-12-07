@@ -17,7 +17,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
   (mobile menu only). Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
-  `/blog/[slug]`, `/about`, `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
+  `/blog/[slug]`, `/about`, `/partners` (for agencies), `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
   sitemap, robots, manifest, icons and OG images.
 
 ## Commands
@@ -26,9 +26,9 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 52 unit, route and content-integrity tests
+npm test            # vitest run: 58 unit, route and content-integrity tests
 npm run build       # production build; run it before claiming a change works
-npm run test:e2e    # playwright: 81 browser tests on port 3100 (needs a build first)
+npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
 ```
 
@@ -99,6 +99,10 @@ only warns on performance.
     preview aliases keep serving; `src/data/__tests__/redirects.test.ts` guards all of this.
   - **`/about`** is the author page (E-E-A-T). Bylines link to it, and `Person` in `JsonLd.tsx` is
     exported and reused there.
+- **`/partners`** pitches white-label work to agencies; copy is in `src/data/partners.ts`. It is
+  linked from the footer only (the header is for small-business buyers), shows no retail prices and
+  has no markdown form. Rate, quote time, update cadence and ownership terms live in `partnerTerms`
+  and stay hidden until the owner fills them in.
 - **Projects** (`src/data/projects.ts`) have `kind: 'product' | 'client' | 'employer'`, shown on
   the card. Own products come first. Apps behind a private login link `repo`, not `href`. Setting
   `image` swaps the monogram art for a screenshot from `public/projects/`.
@@ -284,6 +288,8 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
     Mangla").
 13. [ ] Publish new blog posts on different dates, one every 1–2 weeks. All five current posts
     share 2026-09-02.
+14. [ ] **Before `/partners` is merged:** the owner gives final clearance to publish it. Then fill in
+    `partnerTerms`.
 
 ## Code follow-ups (none blocking)
 

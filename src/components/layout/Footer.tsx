@@ -83,6 +83,7 @@ export function Footer() {
                 {[
                   ...navLinks,
                   { label: 'About', href: '/about' },
+                  { label: 'For agencies', href: '/partners' },
                   { label: 'Contact', href: '/#contact' },
                 ].map(
                   (link) => (

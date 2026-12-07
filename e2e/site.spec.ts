@@ -12,6 +12,7 @@ const PAGES = [
   '/blog',
   '/blog/billing-software-vs-excel',
   '/about',
+  '/partners',
   '/privacy',
 ];
 
