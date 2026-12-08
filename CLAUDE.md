@@ -13,7 +13,12 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 - Live: **https://jatinmangla.in** (Vercel, region `bom1`), bought 2026-12-03 and primary since
   2026-12-04. **Moving to Netlify** — see `docs/NETLIFY-MIGRATION.md` and checklist item 6. `www` and the old `grow-dhandha-three.vercel.app` both 308 to the apex.
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
-  Work on a branch and let the owner merge the PR (that is how the last two changes shipped).
+  Work on a branch and open a PR, then **merge it yourself once CI is green** — the owner asked for
+  this on 2026-12-09 ("you dont need my help to approve the merge"), because waiting on a merge
+  that was never a real review just queued the work. **Never merge on a red or pending `verify`
+  run**, since the merge is the deploy. This covers merging only: a DNS cutover, a production
+  env-var change, or anything that can take the live site down still gets asked first — the
+  2026-12-09 outage in `docs/NETLIFY-MIGRATION.md` is why.
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
   (mobile menu only). Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
