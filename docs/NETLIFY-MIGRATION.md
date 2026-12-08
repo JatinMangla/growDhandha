@@ -303,8 +303,64 @@ So when checking a change on Netlify, **always vary the URL**, and never trust a
 > 2. ✅ **Closed 2026-12-09.** The React #418 fix is merged, deployed (`73bf462`) and confirmed on
 >    the live Netlify URL with the injection still happening. See step 3.
 >
+> 3. ❌ **Open, and added on 2026-12-09 after it caused an outage.** Netlify must hold an **issued
+>    TLS certificate** for `jatinmangla.in` *before* DNS moves. See "The failed attempt" below.
+>
 > Moving DNS before gate 1 silently stops the enquiry backup emails, on a site whose only other
-> lead path is the visitor remembering to press send in WhatsApp.
+> lead path is the visitor remembering to press send in WhatsApp. Moving before gate 3 takes the
+> site off the air.
+
+#### The failed attempt on 2026-12-09 — read this before retrying
+
+The cutover was run and **rolled back after about fifteen minutes of HTTPS downtime.** Nothing was
+wrong with the DNS or with Netlify's configuration; the mistake was the order.
+
+What worked, and is therefore already proven:
+
+- The Hostinger write is precise. Only `@`/`A` and `www`/`CNAME` changed; the zone had **7 record
+  sets before and 7 after**, with all three Zoho `MX`, all three apex `TXT`, both DKIM keys and
+  DMARC untouched. Re-read straight after the write to confirm.
+- Netlify served the domain immediately: `http://jatinmangla.in` returned **200** with
+  `x-nf-request-id` within a minute of propagation.
+- `/.well-known/acme-challenge/` was reachable over plain HTTP, returned 404 for a fake token and
+  **did not redirect to HTTPS** — so ACME HTTP-01 validation was not blocked. Worth re-checking if
+  an HTTPS redirect is ever added, because that would break issuance permanently.
+
+What went wrong: **Netlify had no certificate for the domain and did not issue one within fifteen
+minutes.** It kept serving its default `*.netlify.app` wildcard — subject `CN=*.netlify.app`, SAN
+`*.netlify.app, netlify.app` — so every browser rejected it. Since every canonical, sitemap entry
+and Search Console record uses `https://`, the site was effectively down.
+
+The API is no help here, and this is the part worth remembering:
+
+| Call | Response |
+|---|---|
+| `GET /sites/:id/ssl` | `null` |
+| `POST /sites/:id/ssl` | **200 with a `null` body** — tells you nothing |
+| `GET /sites/:id/domains` | 404 |
+
+So there is no API signal for "certificate issued". The only reliable check is the TLS handshake
+itself: if the presented subject is `*.netlify.app` rather than `jatinmangla.in`, there is no
+certificate yet.
+
+**The fix for the retry: get the certificate issued while DNS still points at Vercel.** Netlify can
+validate and provision for a domain it does not yet serve, and the domain is already attached
+(step 4a), so this costs no downtime. Confirm with a TLS probe against the Netlify host, or the
+Netlify dashboard under Domain management, and only then move the records. The flip then takes
+effect in one TTL — 300 seconds — with no window at all.
+
+Rollback, for reference, took **180 seconds** and is simply the inverse write:
+
+```
+@    A      216.198.79.1
+www  CNAME  cname.vercel-dns.com.
+```
+
+Afterwards: `https://jatinmangla.in` 200 from Vercel on a valid `CN=jatinmangla.in` Let's Encrypt
+certificate, `www` 308, all eight pages 200, and `verify-dns-cutover.mjs --expect vercel` 12/12.
+
+**Keep the TTL at 300 on both records until the migration is finished.** It is what made the
+rollback take three minutes instead of an hour.
 
 DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers).
 
