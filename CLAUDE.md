@@ -269,12 +269,19 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
     watermarked *"This preview shows demo data."* — the 18K visitors, `/docs` and `/changelog`
     rows and Hacker News referrers there are Vercel's fixture, not this site. Nothing to turn off,
     and nothing to read. Don't mistake that screen for real traffic.
-  - **Speed Insights: on, and collecting nothing.** `/speed-insights` renders the real dashboard
-    but only a "Get Started" panel, because `@vercel/speed-insights` is not a dependency. Harmless
-    where it is; the `web_vitals` event replaces it for free. Its ⋯ menu offers only "Upgrade to
-    Speed Insights Plus", so disabling it is not one click from that page.
+  - **Speed Insights: cannot be switched off, and there is nothing to switch off.** On Hobby it is
+    the default state of *every* project, not a per-project toggle — verified 2026-12-08 by
+    opening an unrelated project (`predict`), which shows the identical "Get Started" panel and
+    Real Experience Score shell. `grow-dhandha` collects nothing there because
+    `@vercel/speed-insights` is not a dependency, and it never will be.
+    **Don't go looking for the off switch again:** it is not in the ⋯ menu (which offers only
+    "Upgrade to Speed Insights Plus"), and there is no Speed Insights section under project
+    Settings. `vercel project speed-insights disable` sounds right but only **downgrades from
+    Plus to the free tier**; it does not disable the feature. The only lever is the internal
+    `POST /speed-insights/toggle` the dashboard itself uses, which is not a supported public API
+    and is not worth forging a request to reach.
   - Hobby caps it anyway: 10K events per 30 days, 24h/7d ranges only, all Core Web Vitals behind
-    Pro.
+    Pro. The `web_vitals` event replaces it for free.
 - `Accept: text/markdown` negotiation and the middleware were removed on purpose: an edge function
   on every page view wasn't worth it.
 - `/hi` uses system Devanagari fonts, not a web font (measured; see above).
@@ -317,9 +324,10 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    A handful of events on `/` and `/services` on 2026-12-08 are these verification runs, not
    visitors. Two earlier test events, `mcp_pipeline_test` and `mcp_pipeline_test_2`, were fired
    while the CSP still blocked them, so they should not appear at all.
-   [x] Vercel Web Analytics needed no action: checked in the dashboard on 2026-12-08 and it was
-   never enabled (Enable button + demo data). **Speed Insights is** enabled and collects nothing;
-   leaving it on is harmless, and turning it off is the owner's call.
+   [x] **Nothing to do on the Vercel side** (settled 2026-12-08). Web Analytics was never enabled
+   (Enable button over demo data), and Speed Insights has no off switch on Hobby — it is every
+   project's default and collects nothing here. See "What is actually switched on" above before
+   re-opening either question.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
    `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
    `send.jatinmangla.in` (see "Business email").
