@@ -232,8 +232,11 @@ Insights and adds no third-party origin.
 **Why not Vercel Web Analytics?** On the Hobby plan it allows 50K events a month, a one-month
 reporting window and no custom events or UTM parameters — so it could not record the button taps
 above, which are the only numbers that matter here. Umami's free tier gives 100K events, six months
-of history, custom events and funnels (figures checked 2026-12-08). If the Vercel toggle is still on
-in the dashboard it reports zero, because this app deliberately ships no `@vercel/analytics` script.
+of history, custom events and funnels (figures checked 2026-12-08). Vercel's Web Analytics is not
+enabled on this project in any case — its dashboard page shows an **Enable** button over
+*"This preview shows demo data."*, so the visitor counts, `/docs` rows and Hacker News referrers on
+that screen are Vercel's fixture and not this site. Speed Insights **is** enabled but collects
+nothing, because this app deliberately ships neither Vercel package.
 
 ---
 
