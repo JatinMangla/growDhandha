@@ -54,7 +54,37 @@ function resolveSiteUrl(): string {
 
 export const siteUrl = resolveSiteUrl().replace(/\/+$/, '');
 
-export const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '919540151718';
+/** India. This business sells only in India; `site.location.countryCode` is IN. */
+const COUNTRY_CALLING_CODE = '91';
+
+/**
+ * The number `wa.me` is given, always in full international format.
+ *
+ * `wa.me` needs a country code and silently misbehaves without one: it serves
+ * a normal-looking page, but WhatsApp never resolves the contact. The clue is
+ * how the number is rendered back — `wa.me/919540151718` shows
+ * "+91 95401 51718", while `wa.me/9540151718` shows the raw digits.
+ *
+ * This is not hypothetical. Production ran from launch until 2026-12-08 with
+ * `NEXT_PUBLIC_WHATSAPP_NUMBER=9540151718`, so all 41 WhatsApp links on the
+ * homepage and pricing page pointed at a number WhatsApp could not parse —
+ * on a site whose only job is starting a WhatsApp chat. Umami was blocked by
+ * the CSP over the same period, so nothing reported it.
+ *
+ * Hence: never trust the variable's shape. Strip whatever punctuation it
+ * arrives with and add the country code when it is a bare Indian mobile
+ * number, so a well-meant `+91 95401 51718` or `9540151718` all work.
+ */
+export function normaliseWhatsappNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  // A 10-digit value is a local Indian mobile number missing its code.
+  if (digits.length === 10) return `${COUNTRY_CALLING_CODE}${digits}`;
+  return digits;
+}
+
+export const whatsappNumber = normaliseWhatsappNumber(
+  firstSet(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER) ?? '919540151718',
+);
 
 export const site = {
   name: 'Jatin Mangla',
