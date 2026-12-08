@@ -554,7 +554,35 @@ production looks clean — production looks clean *because* the domain is custom
       email is off: a visitor who fills the form but never presses send in WhatsApp is lost. The
       cross-origin `/api/contact` check answering **204** rather than 403 is the live tell.
       Only the owner can do it — both are `type: sensitive` on Vercel, which is write-only.
-- [ ] Re-check the Umami dashboard's site hostname, which may still say the old host.
+- [x] **Analytics still collect from the new host.** Verified in a real browser on
+      `jatinmangla.in` after the cutover: `cloud.umami.is/script.js` 200 and
+      `POST https://gateway.umami.is/api/send` **200**, with no CSP violation. The dashboard's own
+      "domain" field is only a label, so nothing there can stop collection; the beacon returning
+      200 is what matters and it does.
+
+### 7. Measured after the cutover, for the record
+
+Response times from Delhi — the market this site sells to — on 2026-12-09, 7 samples per path with
+a unique query string each time so nothing answered from a local cache:
+
+| Host | `/` median | `/pricing` median |
+|---|---|---|
+| **Netlify (live)** | **387 ms** | **195 ms** |
+| Vercel, same commit, deployment URL | 1,894 ms | 1,763 ms |
+
+**Read the first row only.** Those are good absolute numbers for an Indian visitor, which is the
+question that mattered: Vercel pinned this project to `bom1` (Mumbai) and Netlify's free tier makes
+no such promise, so there was a real risk the move would cost Indian users latency. It did not.
+
+**Do not quote the second row as "Netlify is 5× faster than Vercel."** It is a Vercel *deployment*
+URL, not a production alias. Both hosts reported cache hits, so the gap is real for that URL, but
+1.8 s for a cached response travelling Mumbai→Delhi is not plausible for normal Vercel production —
+deployment URLs route differently. The comparison is not apples to apples and no conclusion about
+Vercel production should be drawn from it.
+
+Also confirmed on the live domain: `robots.txt` names `Host:` and `Sitemap:` as `jatinmangla.in`,
+the sitemap carries **19** URLs with **zero** pointing anywhere else, and `llms.txt` renders its
+`₹` correctly.
 - [x] **The `next/font/google` build dependency was investigated and deliberately left alone**
       (2026-12-09). Fonts are fetched from Google at build time and that failed a GitHub CI run
       that day; a re-run fixed it. It was initially written up here as worth fixing. It is not:

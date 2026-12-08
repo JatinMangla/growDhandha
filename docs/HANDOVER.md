@@ -92,6 +92,17 @@ section in `README.md`. Full detail in step 5 of `docs/NETLIFY-MIGRATION.md`.
 
 ---
 
+## Is it as fast as before?
+
+Yes. Measured from Delhi on 2026-12-09, seven samples per page: the homepage answers in about
+**390 ms** and `/pricing` in about **195 ms**.
+
+This was worth checking rather than assuming. Vercel pinned the site to a Mumbai server; Netlify's
+free plan makes no such promise, so the move could have cost your Indian visitors speed. It did
+not. There is a slower number in `docs/NETLIFY-MIGRATION.md` for a Vercel test URL, but that
+address behaves differently from a real production one, so it is not a fair comparison and is
+written up there as such.
+
 ## A failed deploy cannot take the site down
 
 Worth knowing before panicking about a red build: only a **successful** deploy ever becomes the
