@@ -235,8 +235,9 @@ above, which are the only numbers that matter here. Umami's free tier gives 100K
 of history, custom events and funnels (figures checked 2026-12-08). Vercel's Web Analytics is not
 enabled on this project in any case — its dashboard page shows an **Enable** button over
 *"This preview shows demo data."*, so the visitor counts, `/docs` rows and Hacker News referrers on
-that screen are Vercel's fixture and not this site. Speed Insights **is** enabled but collects
-nothing, because this app deliberately ships neither Vercel package.
+that screen are Vercel's fixture and not this site. Speed Insights has no off switch on the Hobby
+plan — it is the default state of every project — but it likewise collects nothing, because this
+app deliberately ships neither Vercel package.
 
 ---
 
