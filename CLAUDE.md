@@ -48,10 +48,21 @@ only warns on performance.
   or with a Python script saved to the scratchpad. Bash heredocs and PowerShell `Set-Content` have
   mangled text or added a BOM.
 - PowerShell: `measure` is a built-in alias, so don't name a function that.
-- **Local Node is 20.16.** Vitest stays on 3.x: the patched 4.1.11+ needs Vite 7, which needs Node
-  20.19+. `npm install vitest@4` also hits an npm 10.8 arborist bug (`reading 'edgesOut'`, in
-  vitest's optional peer set). Both go away once the owner installs Node 22 (owner checklist, step 1).
-  Then run `npm install -D vitest@^4.1.11`.
+- **Local Node is 26.14.0** (checked 2026-12-08; this file long said 20.16, which was stale). The
+  Node half of the Vitest 3 → 4 block is therefore gone. **npm is still 10.8.1**, though — Node 26
+  normally ships npm 11, so an older npm is shadowing it on PATH — and the npm 10.8 arborist bug
+  (`reading 'edgesOut'`, in vitest's optional peer set) may still bite. Try
+  `npm install -D vitest@^4.1.11`; if it fails that way, update npm first.
+- **`npm install -g` does not work here.** It fails `EPERM: operation not permitted, lstat
+  'C:\Users\Administrator\AppData'`, and the npm prefix is `C:\Program Files\nodejs`, which needs
+  Administrator. Install a CLI tool into a contained directory instead — it changes no global
+  config and stays out of the repo:
+  `npm install --prefix C:\Users\<user>\.local-tools <package>`, then invoke
+  `C:\Users\<user>\.local-tools\node_modules\.bin\<tool>.cmd`. **The Netlify CLI is already there**
+  (`netlify.cmd`, v27.23.1) and logged in as Jatin.
+- **A CLI that wants to open a browser cannot.** `netlify login` fails with `spawn EPERM` and
+  prints an authorize URL plus a ticket instead. Open the URL, have the owner approve, then
+  `netlify login --check <ticket>`.
 - Lighthouse locally needs a Chrome: use Playwright's. In PowerShell:
   `$env:CHROME_PATH = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName`
 
@@ -308,7 +319,9 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 
 ## Owner checklist (things only Jatin can do; ask about progress)
 
-1. [ ] Install Node 22 LTS locally, then upgrade Vitest (see the environment notes).
+1. [x] Node is already **26.14.0** locally (checked 2026-12-08), so nothing to install.
+   [ ] Still open: `npm install -D vitest@^4.1.11`. npm is still 10.8.1, so the arborist bug may
+   persist — see the environment notes.
 2. [x] Merge the `finish-followups` PR. [x] Merge the `seo-playbook` PR (#4, `6ed6977`).
    [x] Close PR #1 (closed, not merged, as decided below).
 3. [x] Umami: site created and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set in Vercel (Production). The

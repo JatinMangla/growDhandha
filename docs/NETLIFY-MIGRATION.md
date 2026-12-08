@@ -39,13 +39,40 @@ needs the account owner, so steps 1–2 below are Jatin's, and step 3 is the pro
 
 ## Runbook
 
-### 1. Create the site (owner)
+### 1. Create the site — **done 2026-12-08**
 
-1. Sign up at netlify.com and connect the GitHub repo `JatinMangla/growDhandha`.
-2. Build command `npm run build`, publish directory `.next` — `netlify.toml` already says so.
-3. Do **not** point the domain at it yet.
+The Netlify CLI did this, so there is nothing to click:
 
-### 2. Environment variables (owner)
+| | |
+|---|---|
+| Project | `grow-dhandha` |
+| URL | https://grow-dhandha.netlify.app |
+| Project ID | `da12254d-13a6-4070-9c3c-a32a01ee2514` |
+| Team | `jatinmangla` (plan: **Free**) |
+
+The local folder is linked, and `.netlify` is in `.gitignore`. The account's other site,
+`starlit-madeleine-6ac991`, belongs to the `JatinMangla/Life` repo — leave it alone.
+
+**The GitHub repo is not connected yet**, so there is no deploy-on-push. That needs an OAuth grant
+from the owner, through `netlify init` or the Netlify UI. Until then, deploys are manual
+(`netlify deploy --build`), which is enough to verify step 3.
+
+### 2. Environment variables — **done 2026-12-08**
+
+Already set by the CLI, with the **corrected** WhatsApp number:
+
+| Variable | Value | Context |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://jatinmangla.in` | production |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `919540151718` | all |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | `e79353f9-15cd-440a-bc51-e19b007f5d95` | all |
+
+Note the **91**. Vercel had this variable set to a bare `9540151718` from launch until 2026-12-08,
+which broke every WhatsApp link on the site; `normaliseWhatsappNumber` in `src/data/site.ts` now
+repairs a bad value rather than trusting it. See the original instructions below for why
+`NEXT_PUBLIC_SITE_URL` is the real domain from the start.
+
+### Original instructions for steps 1–2, kept for reference
 
 Set these in Netlify under Site configuration → Environment variables:
 
