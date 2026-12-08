@@ -12,19 +12,41 @@ import { startingPrice } from './pricing';
  *
  * 1. `NEXT_PUBLIC_SITE_URL` — set this in production; it is the only value
  *    that knows about a custom domain.
- * 2. Vercel's own production URL — a safety net so that forgetting step 1
+ * 2. The host's own production URL — a safety net so that forgetting step 1
  *    still yields a real origin rather than publishing canonical tags, a
- *    sitemap and OG image URLs that all point at localhost.
+ *    sitemap and OG image URLs that all point at localhost. Netlify is
+ *    checked before Vercel because Netlify is where this site is going; both
+ *    are kept so a deploy on either platform resolves correctly, and neither
+ *    sets the other's variables.
+ *    - Netlify: `URL` is the production site, `DEPLOY_PRIME_URL` a branch or
+ *      deploy preview. Taking `URL` first keeps previews from announcing
+ *      themselves as canonical.
+ *    - Vercel: `VERCEL_PROJECT_PRODUCTION_URL`, else `VERCEL_URL`.
  * 3. localhost, for development.
  *
- * The Vercel variables are server-only, which is fine: `siteUrl` is read
+ * These platform variables are server-only, which is fine: `siteUrl` is read
  * exclusively from server components, metadata, the sitemap and robots.
  */
+/**
+ * First variable that actually holds something.
+ *
+ * Deliberately not `??`: a build platform that defines a variable but leaves
+ * it blank yields `''`, which is not nullish, so `??` would stop there and
+ * discard the next candidate. An unset and an empty variable mean the same
+ * thing here, and both must fall through.
+ */
+function firstSet(...values: Array<string | undefined>): string | undefined {
+  return values.map((value) => value?.trim()).find((value) => value);
+}
+
 function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  const explicit = firstSet(process.env.NEXT_PUBLIC_SITE_URL);
   if (explicit) return explicit;
 
-  const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+  const netlifyUrl = firstSet(process.env.URL, process.env.DEPLOY_PRIME_URL);
+  if (netlifyUrl) return netlifyUrl;
+
+  const vercelHost = firstSet(process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL);
   if (vercelHost) return `https://${vercelHost}`;
 
   return 'http://localhost:3000';
