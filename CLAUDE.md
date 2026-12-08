@@ -33,6 +33,10 @@ npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
 ```
 
 CI (`.github/workflows/ci.yml`, Node 22) runs typecheck → lint → unit → build → e2e → Lighthouse.
+**Keep the `actions/*` majors on ones that declare `using: node24`** (checkout, setup-node and
+upload-artifact are all on v7 as of 2026-12-08). GitHub retired the Node 20 action runtime, so an
+older major does still run — forced onto Node 24 — but warns on every job. This is unrelated to
+`node-version: 22`, which is the Node that runs npm.
 Lighthouse fails the build on accessibility, best practices or SEO below 95, or CLS above 0.1. It
 only warns on performance.
 
