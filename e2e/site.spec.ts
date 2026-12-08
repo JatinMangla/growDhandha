@@ -117,6 +117,24 @@ test.describe('on-page SEO', () => {
     }
   });
 
+  test('the site-wide markdown alternates are hoisted into the head on every page', async ({ page }) => {
+    // They are rendered in <body> on purpose, so that React 19 hoists them and
+    // matches them by attribute rather than by position during hydration —
+    // Netlify reordered them inside <head> and broke hydration on every page
+    // (see src/app/__tests__/layout-head.test.ts). This checks the hoisting
+    // actually happens, so the fix cannot quietly stop working.
+    for (const path of ['/', '/pricing', '/about']) {
+      await page.goto(path);
+      for (const href of ['/llms.txt', '/llms-full.txt']) {
+        const inHead = await page.evaluate(
+          (h) => !!document.head.querySelector(`link[rel="alternate"][href="${h}"]`),
+          href,
+        );
+        expect.soft(inHead, `${path} should expose ${href} in <head>`).toBe(true);
+      }
+    }
+  });
+
   test('money pages are one click from the homepage and from every page header', async ({ page }) => {
     await page.goto('/');
     for (const href of ['/services', '/pricing', '/blog']) {

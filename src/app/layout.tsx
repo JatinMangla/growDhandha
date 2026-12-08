@@ -117,9 +117,33 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-IN" suppressHydrationWarning className={`${display.variable} ${body.variable}`}>
       <head>
+        {/* Only ThemeScript belongs here. It must run before first paint to
+            avoid a flash of the wrong theme, and React does not hoist inline
+            scripts, so it has to be written into <head> literally.
+
+            Nothing else should be added here. An element written inside an
+            explicit <head> is a positional child of the React tree, so
+            hydration compares it against whatever sits at that index in the
+            real document — and a host is free to flush hoisted metadata
+            somewhere else. Netlify does exactly that: it moved the two
+            markdown <link>s below from head index 14 to index 45, which
+            raised React error #418 ("the server rendered HTML didn't match
+            the client") on every page and made React discard the server tree
+            and re-render the whole thing on the client. Vercel, and our own
+            `next build` output, put them at 14. See
+            `docs/NETLIFY-MIGRATION.md`. */}
         <ThemeScript />
+      </head>
+      <body>
         {/* Site-wide markdown summaries. Each page's own markdown alternate
-            comes from its `metadata.alternates.types`. */}
+            comes from its `metadata.alternates.types`.
+
+            Rendered here, not in <head>: React 19 hoists <link> into the head
+            for us and matches these by their attributes during hydration
+            rather than by position, so the order a host flushes them in
+            cannot break the page. They must stay out of `metadata.alternates`
+            — a page that sets its own `alternates` replaces that object
+            wholesale and would drop them. */}
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="Site summary for LLMs" />
         <link
           rel="alternate"
@@ -127,8 +151,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="/llms-full.txt"
           title="Full site content as markdown"
         />
-      </head>
-      <body>
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-pill focus:bg-brand focus:px-5 focus:py-3 focus:font-medium focus:text-on-brand"

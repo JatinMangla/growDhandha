@@ -26,7 +26,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 73 unit, route, header and content-integrity tests
+npm test            # vitest run: 84 unit, route, header and content-integrity tests
 npm run build       # production build; run it before claiming a change works
 npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
@@ -63,6 +63,15 @@ only warns on performance.
 - **A CLI that wants to open a browser cannot.** `netlify login` fails with `spawn EPERM` and
   prints an authorize URL plus a ticket instead. Open the URL, have the owner approve, then
   `netlify login --check <ticket>`.
+- **PowerShell 5.1 strips quotes from native-command arguments**, so any CLI taking inline JSON
+  fails. `netlify api updateSite --data '{...}'` is rejected as "Invalid JSON" however it is
+  escaped, and bypassing the `.cmd` wrapper does not help. Use `Invoke-RestMethod` against
+  `https://api.netlify.com/api/v1/...` instead; the token is in
+  `$env:APPDATA\netlify\Config\config.json` under `users.<id>.auth.token`. Read it into a
+  variable — never echo it.
+- **`netlify deploy --build` fails locally** with the same `EPERM lstat 'C:\Users\Administrator'`
+  when Netlify's build system spawns `npm run build`. Not worth chasing: build on Netlify's own
+  Linux infrastructure by pushing instead.
 - Lighthouse locally needs a Chrome: use Playwright's. In PowerShell:
   `$env:CHROME_PATH = (Get-ChildItem "$env:LOCALAPPDATA\ms-playwright" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName`
 
@@ -139,6 +148,18 @@ only warns on performance.
   - Cross-page section links stay plain `<a>` on purpose, because a full load lands exactly. They
     carry an `eslint-disable` with the reason.
   - A new below-the-fold section gets `defer-render`.
+- **Nothing but `ThemeScript` goes in the root layout's `<head>`.** An element written inside an
+  explicit `<head>` is a *positional* child of the React tree, so hydration compares it against
+  whatever sits at that index in the real document — and the host decides where hoisted metadata
+  gets flushed. Netlify moved the two markdown `<link>`s from head index 14 to 45 and raised React
+  **#418** on every page (2026-12-08), which makes React discard the server tree and re-render the
+  whole page on the client. Vercel and our own `next build` put them at 14, so the build was never
+  wrong. A `<link>` or `<meta>` rendered **anywhere else** is hoisted into the head by React 19 and
+  matched by its attributes, which no host can reorder; `ThemeScript` has to stay literal because
+  it must beat first paint and React does not hoist inline scripts.
+  `src/app/__tests__/layout-head.test.ts` fails if a `<link>` or `<meta>` is put back.
+  The llms.txt links stay out of `metadata.alternates` on purpose: a page that sets its own
+  `alternates` replaces that object wholesale and would lose them.
 - **Markdown for agents:**
   - `/llms.txt` and `/llms-full.txt`, plus `<page>.md` via rewrites in `next.config.ts` to
     `src/app/api/md/[[...path]]/route.ts`.
@@ -341,18 +362,31 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    (Enable button over demo data), and Speed Insights has no off switch on Hobby — it is every
    project's default and collects nothing here. See "What is actually switched on" above before
    re-opening either question.
-4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
-   `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
-   `send.jatinmangla.in` (see "Business email").
+4. [x] **Resend is already live on Vercel** — `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are both set
+   in Production (confirmed 2026-12-08; this box was wrongly left unticked). Both are
+   `type: sensitive` there, which is **write-only** — the API returns an empty value even to the
+   account owner, so nobody can read them back and `CONTACT_TO_EMAIL`'s actual value is unknown.
+   Don't assume it is `hi@jatinmangla.in`; that is what it *should* be, not what was typed.
+   [ ] Still open: **set both on Netlify before the DNS cutover**, or the lead-backup email stops
+   silently. `/api/contact` answering 204 instead of 403 cross-origin is the tell — see
+   `docs/NETLIFY-MIGRATION.md`.
+   [ ] Still open: `CONTACT_FROM_EMAIL` on the verified sending domain `send.jatinmangla.in`
+   (see "Business email").
 5. [x] CareerPilot-AI: production `AUTH_PASSWORD` changed and the default removed (2026-09-26,
    recorded in that repo's `docs/PROJECT-STATUS.md`).
 6. [ ] **Vercel Hobby is non-commercial only** — Vercel's own docs, re-checked 2026-12-08. The
    decision (2026-12-08) is **Netlify's free tier**, which permits commercial use and has a
    first-party Next.js runtime, so ISR and `next/image` keep working. Cloudflare was rejected:
    OpenNext needs a KV/R2 binding for ISR, `next/image` is reported broken on Workers, and its
-   tooling does not guarantee Windows. The repo side is done (`netlify.toml`, Netlify-aware
-   `siteUrl`); the account, env vars and DNS are the owner's.
+   tooling does not guarantee Windows.
    **Follow `docs/NETLIFY-MIGRATION.md` — the order matters, and step 4 can break the mail DNS.**
+   State as of 2026-12-08: the site is **built, linked and verified** on
+   `https://grow-dhandha.netlify.app`. Deploy-on-push works (deploy key + build hook + push
+   webhook, **not** the GitHub App, so no PR previews and no commit statuses — that is deliberate;
+   the App wants account-wide write). Three env vars are set there.
+   [ ] **DNS has not moved, and must not until two gates close:** the Resend variables set on
+   Netlify (item 4), and the React #418 hydration fix deployed and confirmed. Both are written up
+   in the runbook's step 3.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
    verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: the old profile
