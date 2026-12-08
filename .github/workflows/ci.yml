@@ -17,9 +17,16 @@ jobs:
       # Matches the port Lighthouse serves on, so canonical URLs resolve locally.
       NEXT_PUBLIC_SITE_URL: http://localhost:3200
     steps:
-      - uses: actions/checkout@v4
+      # These majors are the ones that declare `using: node24`. GitHub retired
+      # the Node 20 action runtime, and anything older only warns today because
+      # the runner silently forces it onto Node 24 anyway. `node-version` below
+      # is a separate thing: it is the Node that runs npm, and it stays 22.
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      # v5 added automatic caching when package.json has a `packageManager`
+      # field; this repo has none and asks for the npm cache outright, so the
+      # behaviour here is unchanged.
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -36,7 +43,7 @@ jobs:
       # both themes, navigation, the mobile menu, the contact hand-off.
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-traces
@@ -47,7 +54,7 @@ jobs:
       # practices and layout shift fail the build; performance only warns,
       # because runner CPU speed varies from run to run.
       - run: npm run lighthouse
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-reports
