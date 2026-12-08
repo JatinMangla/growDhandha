@@ -5,6 +5,10 @@ long-form, user-facing documentation, and **`docs/SEO-PLAYBOOK.md` is the SEO st
 done, what is pending, the procedures and the results log. Keep this file current: update it in the same commit as any
 change to architecture, conventions, decisions or open items.
 
+**`docs/HANDOVER.md` is the plain-language state-of-play** — where the site is hosted, the one
+thing still outstanding, what bit us and why some obvious-looking fixes were deliberately not
+made. Start there if you are new, or if you are the owner rather than a developer.
+
 ## What this is
 
 **growDhandha**: the marketing site of Jatin Mangla, a freelance web and mobile developer in Delhi

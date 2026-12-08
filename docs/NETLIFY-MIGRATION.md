@@ -555,9 +555,23 @@ production looks clean — production looks clean *because* the domain is custom
       cross-origin `/api/contact` check answering **204** rather than 403 is the live tell.
       Only the owner can do it — both are `type: sensitive` on Vercel, which is write-only.
 - [ ] Re-check the Umami dashboard's site hostname, which may still say the old host.
-- [ ] Watch the first Netlify build after a `next/font/google` hiccup. Fonts are fetched from Google
-      at build time, and that failed a GitHub CI run on 2026-12-09; the same failure would fail a
-      Netlify deploy. Self-hosting the two families with `localFont` would remove the dependency.
+- [x] **The `next/font/google` build dependency was investigated and deliberately left alone**
+      (2026-12-09). Fonts are fetched from Google at build time and that failed a GitHub CI run
+      that day; a re-run fixed it. It was initially written up here as worth fixing. It is not:
+      - **A failed build cannot affect visitors.** Only a `ready` deploy becomes
+        `published_deploy`, so Netlify keeps serving the last good one. Confirmed against the
+        deploy history, which contains a failed deploy the site never noticed.
+      - **Self-hosting properly is riskier than the problem.** `next/font/local` cannot express
+        per-subset `unicode-range`, so matching what Next generates today means hand-writing
+        `@font-face` for **four** files — latin and latin-ext for each family — plus copying Next's
+        fallback metrics (`Sora Fallback` `size-adjust:113.73%`, `Plus Jakarta Sans Fallback`
+        `size-adjust:104.98%`) to keep CLS protection. Using the full variable fonts instead avoids
+        that but is *larger* than the current 25 KB + 27 KB preloaded subsets, on a repo that
+        already dropped a web font for costing ~1 s of LCP.
+      - **The trap if anyone retries it:** `₹` is `U+20B9`, which lives in the **latin-ext**
+        subset, not latin. Ship latin only and every price silently falls back to a system font.
+      So the trade is a loud, retryable build failure versus a silent typography or layout-shift
+      regression on the pages that sell. Leave it.
 
 ## Known gaps to watch
 
