@@ -314,12 +314,71 @@ DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers
 > records are what make `hi@jatinmangla.in` work. See "Business email" in `CLAUDE.md`. Re-list the
 > records before writing any of them.
 
-1. Add the domain in Netlify, which will name the records it wants (an `A` record for the apex and
-   a `CNAME` for `www`).
-2. Change those records at Hostinger. Leave `TXT` and `MX` alone.
-3. Wait for Netlify to issue the certificate.
-4. Confirm `https://jatinmangla.in` serves from Netlify, then re-run the step 3 checklist against
-   the real domain.
+#### 4a. Domain attached in Netlify — **done 2026-12-09**
+
+`custom_domain = jatinmangla.in`, `domain_aliases = ["www.jatinmangla.in"]`, set through the API.
+This changes no DNS and had no effect on the live site: `https://jatinmangla.in` still answered
+`200` from Vercel (`x-vercel-id` present) straight afterwards, because DNS decides who serves,
+not this setting.
+
+**Netlify holds no DNS zone for the domain, and must not.** Verified via `GET /api/v1/dns_zones`
+(empty) after attaching. Delegating the zone to Netlify's nameservers would move the mail records
+out of Hostinger, which is how `hi@jatinmangla.in` would break. Attaching a custom domain does not
+do that; creating a DNS zone does. Don't.
+
+#### 4b. The exact edit — only two records change
+
+Current state captured 2026-12-09, straight from public DNS:
+
+| Host | Type | From (Vercel) | To (Netlify) |
+|---|---|---|---|
+| `@` | A | `216.198.79.1` | **`75.2.60.5`** |
+| `www` | CNAME | `cname.vercel-dns.com` | **`grow-dhandha.netlify.app`** |
+
+`www` also resolves to `76.76.21.61` and `66.33.60.130` today — that is Vercel flattening its own
+CNAME, not separate records to recreate.
+
+Netlify's external-DNS docs prefer an `ALIAS`/`ANAME`/flattened `CNAME` at the apex pointing to
+`apex-loadbalancer.netlify.com`, and give the `A` record to `75.2.60.5` as the fallback "only if
+the provider supports none of those". **Hostinger's editor offers no ALIAS or ANAME, so the `A`
+record is the right choice here.** Don't point the apex at the site's `*.netlify.app` A records
+(`13.215.239.219`, `52.74.6.109` at the time of writing) — those are regional and undocumented for
+this purpose.
+
+#### 4c. What must still be there afterwards
+
+These are in the same zone as the records above, and losing any of them is worse than a failed
+cutover. Captured 2026-12-09:
+
+| Host | Type | Value | Breaks if lost |
+|---|---|---|---|
+| `@` | MX | `10 mx.zoho.com`, `20 mx2.zoho.com`, `50 mx3.zoho.com` | all inbound mail |
+| `@` | TXT | `google-site-verification=_KGMmvyKLq3yUYh6H15hcVsq-tmoS536K79quM5gNHM` | Search Console property |
+| `@` | TXT | `v=spf1 include:zoho.com ~all` | outbound mail lands in spam |
+| `@` | TXT | `zoho-verification=zb44987179.zmverify.zoho.com` | Zoho domain ownership |
+| `zmail._domainkey` | TXT | `v=DKIM1; k=rsa; p=MIGfMA0…` | DKIM signing |
+| `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:jatin@jatinmangla.in; fo=1` | DMARC policy |
+
+The three apex `TXT` records share one name and type, so an editor that "replaces" that row can
+drop the other two. Re-list before and after.
+
+#### 4d. Then
+
+1. Wait for Netlify to issue the certificate.
+2. Run the checker — it verifies the switch **and** every record in 4c in one go:
+
+   ```bash
+   node scripts/verify-dns-cutover.mjs                  # after the change
+   node scripts/verify-dns-cutover.mjs --expect vercel  # before it
+   ```
+
+   It queries `1.1.1.1` and `8.8.8.8` rather than the local resolver, so a stale cache cannot make
+   a half-propagated cutover look finished, and it reads `x-nf-request-id` / `x-vercel-id` from a
+   real request rather than trusting DNS alone. It exits non-zero on any missing mail or
+   verification record. Both directions were tested on 2026-12-09, before the cutover: `--expect
+   vercel` passed 12/12, `--expect netlify` failed exactly the 3 switch checks with all 9 mail
+   checks still passing.
+3. Re-run the step 3 checklist against the real domain.
 
 ### 5. Afterwards
 
