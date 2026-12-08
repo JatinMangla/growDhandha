@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { canonicalOrigin, legacyHosts, redirects } from './src/data/redirects';
+import { UMAMI_COLLECT_ORIGINS, UMAMI_SCRIPT_ORIGIN } from './src/lib/analytics';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -17,17 +18,24 @@ const isDev = process.env.NODE_ENV === 'development';
  * Adding a third-party service means adding its origin below — the browser
  * console names anything this blocks.
  */
-const umami = 'https://cloud.umami.is https://api-gateway.umami.dev';
+/**
+ * Umami needs its script host in `script-src` and its collect host in
+ * `connect-src` — they are different hosts, and missing the second one makes
+ * the tracker load but send nothing. Both come from src/lib/analytics.ts so
+ * the app and the policy can never disagree.
+ */
+const umamiScript = UMAMI_SCRIPT_ORIGIN;
+const umamiConnect = [UMAMI_SCRIPT_ORIGIN, ...UMAMI_COLLECT_ORIGINS].join(' ');
 // Vercel's preview toolbar and comments; production pages never load it.
 const vercelLive = 'https://vercel.live';
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${umami} ${vercelLive}${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' ${umamiScript} ${vercelLive}${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${umami} ${vercelLive}${isDev ? ' ws:' : ''}`,
+  `connect-src 'self' ${umamiConnect} ${vercelLive}${isDev ? ' ws:' : ''}`,
   `frame-src ${vercelLive}`,
   "frame-ancestors 'none'",
   "form-action 'self'",

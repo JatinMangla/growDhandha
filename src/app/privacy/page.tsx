@@ -61,6 +61,11 @@ export default function PrivacyPage() {
                 and does not identify you. It records which pages are viewed and which contact buttons
                 are tapped, as totals, so I can tell which parts of this site are useful.
               </p>
+              <p>
+                It also records how quickly each page loaded for you — a few timing numbers your
+                browser already measures, so I can find the pages that are slow on a real phone.
+                Those timings say nothing about you.
+              </p>
             </>
           ) : null}
 

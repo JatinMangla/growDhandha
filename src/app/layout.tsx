@@ -8,6 +8,7 @@ import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp';
 import { Header } from '@/components/layout/Header';
 import { ScrollProgress } from '@/components/layout/ScrollProgress';
 import { ThemeScript } from '@/components/layout/ThemeScript';
+import { WebVitals } from '@/components/layout/WebVitals';
 import { PointerFX } from '@/components/ui/PointerFX';
 import { RevealObserver } from '@/components/ui/RevealObserver';
 import { site, siteUrl } from '@/data/site';
@@ -144,7 +145,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <FloatingWhatsApp />
         {umamiWebsiteId ? (
-          <Script src={UMAMI_SCRIPT_SRC} data-website-id={umamiWebsiteId} strategy="afterInteractive" />
+          <>
+            <Script src={UMAMI_SCRIPT_SRC} data-website-id={umamiWebsiteId} strategy="afterInteractive" />
+            <WebVitals />
+          </>
         ) : null}
       </body>
     </html>
