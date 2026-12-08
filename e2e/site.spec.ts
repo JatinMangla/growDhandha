@@ -117,14 +117,25 @@ test.describe('on-page SEO', () => {
     }
   });
 
-  test('the site-wide markdown alternates are hoisted into the head on every page', async ({ page }) => {
-    // They are rendered in <body> on purpose, so that React 19 hoists them and
-    // matches them by attribute rather than by position during hydration —
-    // Netlify reordered them inside <head> and broke hydration on every page
-    // (see src/app/__tests__/layout-head.test.ts). This checks the hoisting
-    // actually happens, so the fix cannot quietly stop working.
+  test('our own <head> has nothing stray in it, so the Netlify sweep is a no-op', async ({ page }) => {
+    // ThemeScript removes comment nodes and whitespace-only text nodes from
+    // <head> before hydration, because Netlify Edge injects a comment there
+    // and React 19 then fails to hydrate the document (#418 on every page —
+    // see src/components/layout/__tests__/ThemeScript.test.ts).
+    //
+    // That sweep is only safe because our own output contains none of what it
+    // deletes. This asserts that premise against the real served HTML: if a
+    // future change starts emitting a comment in <head> that matters, this
+    // fails rather than the sweep silently eating it in production.
     for (const path of ['/', '/pricing', '/about']) {
-      await page.goto(path);
+      const response = await page.goto(path);
+      const html = (await response?.text()) ?? '';
+      const head = /<head[^>]*>([\s\S]*?)<\/head>/.exec(html)?.[1] ?? '';
+      expect.soft(head, `${path} served <head>`).not.toBe('');
+      expect.soft(head.match(/<!--[\s\S]*?-->/g), `${path} comments in <head>`).toBeNull();
+
+      // And the markdown alternates must survive the sweep, since they are how
+      // an agent discovers the whole site as markdown.
       for (const href of ['/llms.txt', '/llms-full.txt']) {
         const inHead = await page.evaluate(
           (h) => !!document.head.querySelector(`link[rel="alternate"][href="${h}"]`),
