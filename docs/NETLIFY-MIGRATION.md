@@ -34,8 +34,12 @@ Vercel Pro at about $20/month remains the zero-work option if this ever turns te
 ## What cannot be verified from here
 
 `npm run build` passing proves Next still builds. It does **not** prove Netlify's runtime applies
-the CSP header, the `.md` rewrites or ISR — those only exist on a real deploy. Connecting the repo
-needs the account owner, so steps 1–2 below are Jatin's, and step 3 is the proof.
+the CSP header, the `.md` rewrites or ISR — those only exist on a real deploy.
+
+That caution earned its keep. Steps 1–3 are now done, and step 3 found two things no local check
+could have: the CSP, rewrites and ISR all survived, but Netlify's runtime **reordered the document
+head** and broke React hydration on every page, and the missing Resend variables turned the
+contact route's origin guard into a silent 204. Both are written up under step 3.
 
 ## Runbook
 
@@ -53,9 +57,27 @@ The Netlify CLI did this, so there is nothing to click:
 The local folder is linked, and `.netlify` is in `.gitignore`. The account's other site,
 `starlit-madeleine-6ac991`, belongs to the `JatinMangla/Life` repo — leave it alone.
 
-**The GitHub repo is not connected yet**, so there is no deploy-on-push. That needs an OAuth grant
-from the owner, through `netlify init` or the Netlify UI. Until then, deploys are manual
-(`netlify deploy --build`), which is enough to verify step 3.
+**The GitHub repo is connected, and deploy-on-push works** — verified 2026-12-08: merging PR #19
+produced a production build titled *"Deploy triggered by hook: GitHub push to main"* at the merge
+commit `730a865`, which reached `ready`.
+
+It was linked **without** granting Netlify's GitHub App, because `netlify init` could not open a
+browser here (see the environment notes in `CLAUDE.md`). The manual method uses three pieces, and
+anyone auditing the repo's settings should know what they are and why:
+
+| Piece | Where | Scope |
+|---|---|---|
+| Deploy key `6b1805d1a06b289bd85f5dc2` | GitHub repo → Deploy keys (id `172521482`) | **Read-only, this repo only** |
+| Build hook `6b18065c1abf66339eb5cdba` | Netlify | Triggers a build |
+| Push webhook (id `722332110`) | GitHub repo → Webhooks | Calls the build hook on push to `main` |
+
+This is **tighter than the GitHub App**, which asks for write access across the account. The
+trade-off is that Netlify cannot post commit statuses or build deploy previews for pull requests
+through it, so PR previews are not expected to appear. Don't "fix" that by granting the App unless
+previews are actually wanted.
+
+A `deploy-preview` deploy from 13:10 shows as **"Deploy canceled"**. That is the aborted local
+`netlify deploy --build` attempt from before the repo was linked, not a broken pipeline.
 
 ### 2. Environment variables — **done 2026-12-08**
 
@@ -71,6 +93,26 @@ Note the **91**. Vercel had this variable set to a bare `9540151718` from launch
 which broke every WhatsApp link on the site; `normaliseWhatsappNumber` in `src/data/site.ts` now
 repairs a bad value rather than trusting it. See the original instructions below for why
 `NEXT_PUBLIC_SITE_URL` is the real domain from the start.
+
+#### Still missing: the two Resend variables — **blocks step 4**
+
+`RESEND_API_KEY` and `CONTACT_TO_EMAIL` **are set on Vercel** (confirmed 2026-12-08) and **are not
+set on Netlify** (confirmed against the Netlify API: the site has exactly the three variables
+above, and the account has no shared ones). They are the lead-backup email: the copy of an enquiry
+that arrives even when the visitor fills the form and then never presses send in WhatsApp. On a
+site with no other lead capture, cutting DNS over without them loses enquiries silently.
+
+**Nobody but the owner can carry them across.** On Vercel both are `type: sensitive`
+(`visibility: secret`), which is write-only — the API returns an empty value even to the account
+owner, and there is no decrypt. Don't guess `CONTACT_TO_EMAIL` from `CLAUDE.md` either; that file
+records what it *should* be, not what was typed.
+
+```bash
+netlify env:set RESEND_API_KEY   "<value from Vercel>" --context production
+netlify env:set CONTACT_TO_EMAIL "<value from Vercel>" --context production
+```
+
+Then **redeploy** — `/privacy` is static, so its wording is decided at build time, not per request.
 
 ### Original instructions for steps 1–2, kept for reference
 
@@ -92,22 +134,114 @@ Vercel today.
 Everything here was verified on Vercel on 2026-12-08, so a difference means the runtime, not the
 code. Against the Netlify URL:
 
-- [ ] **CSP header present and complete.** `curl -sI <url> | grep -i content-security-policy` —
-      `connect-src` must contain `https://gateway.umami.is`. Without it Umami silently collects
-      nothing, which is exactly the bug that cost this site its first week of data.
-- [ ] **`.md` routes serve their own page**, not the homepage: `/pricing.md`, `/about.md`,
-      `/blog/billing-software-vs-excel.md`. This has regressed twice; the path must travel as route
-      segments, never `?path=`.
-- [ ] **OG images 200**: `/opengraph-image`, `/twitter-image`, `/apple-icon`. Prerendered at build
-      time, so they should be static files.
-- [ ] **`/sitemap.xml` and `/robots.txt`** name `jatinmangla.in`, not a netlify.app host.
-- [ ] **Canonical tags** on `/`, `/services`, `/pricing` point at `jatinmangla.in`.
-- [ ] **`/api/contact`** still rejects a cross-origin POST, and the honeypot still drops.
-- [ ] **Umami beacon reaches `gateway.umami.is` with a 200** and no `securitypolicyviolation`.
-- [ ] **"Recently shipped"** renders, or is absent without erroring — that section is ISR
-      (`next: { revalidate }` in `src/lib/github.ts`) and never throws by design.
+Run on 2026-12-08 against `https://grow-dhandha.netlify.app`:
+
+- [x] **CSP header present and complete.** `connect-src` carries `https://gateway.umami.is`, and
+      every other security header matches Vercel. One exception, benign: **HSTS differs** —
+      Vercel serves `max-age=63072000`, Netlify caps it at `31536000`. Both keep
+      `includeSubDomains; preload`, and one year still meets the preload minimum.
+- [x] **All 8 pages 200**, and `.md` routes serve their own page (`/pricing.md`, `/about.md`,
+      `/blog/billing-software-vs-excel.md`), with an unknown `.md` still 404ing. The regression
+      that bit twice has not come back.
+- [x] **OG images 200** and `Content-Type: image/png`; `llms.txt`, sitemap, robots and manifest
+      all 200.
+- [x] **Canonicals, sitemap and robots all name `jatinmangla.in`** — zero `netlify.app` leakage,
+      so the staging copy cannot compete for indexing.
+- [x] **28 WhatsApp links, every one `wa.me/919540151718`**, none ten-digit.
+- [x] **Umami beacon verified in the browser**: `cloud.umami.is/script.js` 200 and
+      `POST https://gateway.umami.is/api/send` **200**, no `securitypolicyviolation`.
+- [x] **"Recently shipped" is absent on both hosts** — expected, and not a Netlify fault: no repo
+      carries the `showcase` topic yet (owner-checklist item 9), and the section renders nothing
+      rather than throwing, by design.
+- [ ] **`/api/contact` rejects a cross-origin POST.** Netlify returns **204**, Vercel **403** —
+      see below. Not a Netlify fault, and it clears itself once the Resend variables are set.
+- [x] **React hydration.** Netlify raised React **#418 on every page**; found, diagnosed and
+      fixed in the repo. See below.
+
+#### The 204 is a configuration canary, not a bug
+
+`src/app/api/contact/route.ts:43` returns 204 when `RESEND_API_KEY`/`CONTACT_TO_EMAIL` are unset,
+*before* the origin check at line 47. So the 204 is the missing Resend config talking, and the
+origin guard is untested on Netlify rather than broken — Vercel, which has the variables, answers
+403 from the same code.
+
+**Leave that order alone.** It is accidentally the most reliable detector we have for "this
+deployment has no lead backup", and the privacy page agrees with it: `/privacy` is 1,023 bytes
+shorter on Netlify because `src/app/privacy/page.tsx:21` gates a paragraph on the same two
+variables. Reordering the checks to make this line go green would delete the signal and hide a
+deployment that silently drops enquiry emails. Set the variables instead, then expect 403.
+
+#### React error #418 on every Netlify page — fixed in the repo, needs a deploy to confirm
+
+Every page on Netlify threw React **#418**, "the server rendered HTML didn't match the client",
+while the same commit on Vercel was clean. React answers that by throwing the server-rendered tree
+away and re-rendering the whole page on the client, so it costs real INP and TBT; it is not a
+cosmetic warning. The e2e suite fails on any console error, so it would have caught this had it
+ever run against Netlify.
+
+How it was pinned down, because the first two suspects were wrong:
+
+| Suspect | Verdict |
+|---|---|
+| Netlify's injected badge script + HTML comment | **Not the cause.** Turned off (below), error stayed. |
+| `pretty_urls` HTML post-processing | **Not the cause.** Turned off, error stayed; setting restored. |
+| Head element *ordering* | **The cause.** |
+
+The served `<body>` markup is **byte-identical** between the two hosts, and both heads hold the
+same 50 elements — but Netlify moves three of them from head index **14 to 45**: the two markdown
+`<link>`s that `layout.tsx` wrote into `<head>`, plus Next's own `next-size-adjust`. Our own
+`next build` output puts them at 14, exactly where Vercel serves them, so **the build was never
+wrong** — Netlify's runtime re-flushes hoisted metadata elsewhere.
+
+The fix is not Netlify-specific, and makes the site less fragile on any host: an element written
+inside an explicit `<head>` is a *positional* child of the React tree, so hydration compares it
+against whatever sits at that index in the real document. The same `<link>` rendered anywhere else
+is hoisted into the head by React 19 and matched by its **attributes**, which no host can reorder
+into a mismatch. So `<head>` now holds `ThemeScript` and nothing else — it has to be literal,
+because it must beat first paint and React does not hoist inline scripts — and the two `<link>`s
+moved into `<body>`.
+
+They deliberately did **not** move into `metadata.alternates`: a page that sets its own
+`alternates` replaces that object wholesale and would silently lose them.
+
+`src/app/__tests__/layout-head.test.ts` pins the rule and fails when a `<link>` or `<meta>` is put
+back into `<head>` (verified by reverting). An e2e test confirms React really does hoist both
+links into the head on `/`, `/pricing` and `/about`.
+
+> **Still to confirm:** the fix is verified locally only — the reorder does not reproduce off
+> Netlify, so the error can only be confirmed gone **after this is merged and deployed**. Re-check
+> the console on `grow-dhandha.netlify.app` before moving DNS.
+
+#### Netlify's badge injection was turned off, and should stay off
+
+`built_with_badge_enabled` was `true`, which injected a `<script async
+src="/.netlify/scripts/hud">` plus an HTML comment advertising Netlify into every page. It was set
+to `false` through the API; it took effect immediately, with no rebuild. It was not the cause of
+#418, but it is worth leaving off regardless: it was an extra request and extra DOM on every page
+view, on a site whose whole job is a fast first impression.
+
+Two cache traps cost time here and will again:
+
+- Netlify's edge caches HTML for a **year** (`Cache-Status: ttl=31530576`), and `Netlify-Vary`
+  includes `accept-encoding`, so a browser and `curl` land on **different cache entries**. `curl`
+  showed clean HTML while Chrome still had the badge.
+- `Cache-Control: max-age=0, must-revalidate` plus an unchanged ETag means Chrome takes a **304**
+  and reuses its stored body. Neither a fresh tab nor an API cache purge dislodged it; only a
+  unique URL (`?cachebust=…`) did.
+
+So when checking a change on Netlify, **always vary the URL**, and never trust a single clean
+`curl`.
 
 ### 4. Switch DNS (owner)
+
+> **Two gates first, both still open as of 2026-12-08:**
+> 1. `RESEND_API_KEY` and `CONTACT_TO_EMAIL` set on Netlify, and a cross-origin POST to
+>    `/api/contact` answering **403** rather than 204.
+> 2. The React #418 fix merged, deployed, and the console confirmed clean on
+>    `grow-dhandha.netlify.app` — checked on a `?cachebust=…` URL, for the caching reasons above.
+>
+> Moving DNS before gate 1 silently stops the enquiry backup emails. Moving before gate 2 ships a
+> site that re-renders itself on the client on every page load.
 
 DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers).
 
