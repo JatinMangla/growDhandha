@@ -480,10 +480,58 @@ drop the other two. Re-list before and after.
    checks still passing.
 3. Re-run the step 3 checklist against the real domain.
 
+#### 4e. The cutover succeeded — **2026-12-09**
+
+Second attempt, following the procedure above. **The certificate appeared in 62 seconds**, against
+fifteen minutes and a rollback on the first try. The only differences were a `POST /sites/:id/ssl`
+immediately after the DNS write, and the domain having been attached for some hours; which of
+those mattered is unknown, so do both.
+
+`wait-for-cert.mjs` caught the transition exactly, including the dangerous intermediate state:
+
+```
+   0s  WRONG certificate — CN=*.netlify.app  issuer=DigiCert Inc
+  21s  WRONG certificate — CN=*.netlify.app  issuer=DigiCert Inc
+  41s  WRONG certificate — CN=*.netlify.app  issuer=DigiCert Inc
+  62s  CN=jatinmangla.in  issuer=Let's Encrypt
+```
+
+Verified on the real domain afterwards, **zero problems**: apex 200 from Netlify on a certificate
+whose SAN covers both `jatinmangla.in` and `www.jatinmangla.in`; `www` 301s to the apex preserving
+the path; all 8 pages 200 with correct canonicals and **no `netlify.app` leakage**; every `.md`
+route, `llms.txt`, `llms-full.txt`, sitemap, robots, both OG images and the manifest 200 with the
+right content types; an unknown `.md` still 404s; all six security headers present with
+`gateway.umami.is` in `connect-src`; **66 WhatsApp links, none ten-digit**; the Umami beacon 200 in
+a real browser; no React #418 and no CSP violations; and `verify-dns-cutover.mjs` 12/12 with every
+mail record intact.
+
+**HSTS is now `max-age=63072000`** — matching `next.config.ts`. The 1-year value Netlify served on
+the `*.netlify.app` host was a property of that host, not an override, so that noted difference is
+gone.
+
+##### The head injection is `*.netlify.app`-only
+
+Measured immediately after the cutover, which settles what the sweep is for:
+
+| Host | Comments in `<head>` |
+|---|---|
+| `jatinmangla.in` | **0** |
+| `grow-dhandha.netlify.app` | **1** |
+
+So Netlify advertises itself on the free subdomain, not on a customer's domain, and **the React
+#418 bug would have resolved itself at cutover.** The sweep in `ThemeScript` is a no-op in
+production now. It stays: `grow-dhandha.netlify.app` is still the host used to verify a deploy
+before DNS moves, and the next thing Netlify injects may not be a comment. Don't delete it because
+production looks clean — production looks clean *because* the domain is custom.
+
 ### 5. Afterwards
 
-- **Remove the custom domain from the Vercel project** so it stops answering and no certificate
-  fight develops.
+- **Leave the custom domain attached to Vercel for now.** The original instruction here was to
+  remove it immediately, which was wrong: **it is the rollback path.** Rolling DNS back to Vercel
+  only works while `jatinmangla.in` is still attached to that project, and with the cutover hours
+  old that option is worth more than the tidiness. There is no certificate fight to avoid either,
+  because DNS decides who answers and it points at Netlify. Remove it when the Vercel project goes,
+  not before.
 - **Keep the Vercel project itself for about 30 days.** `grow-dhandha-three.vercel.app` currently
   308s every path to the apex (`legacyHosts` in `src/data/redirects.ts`), and deleting the project
   kills that redirect. It was the only public URL until 2026-12-04, so give any stray links time.
@@ -491,8 +539,25 @@ drop the other two. Re-list before and after.
   tests still pass, so leave it.
 - **Then drop `vercel.live` from the CSP** in `next.config.ts`. It is only Vercel's preview
   toolbar, and it appears in `script-src`, `connect-src` and `frame-src`. Tightening the policy is
-  the last step, not the first — do it when nothing deploys to Vercel any more.
+  the last step, not the first — do it when nothing deploys to Vercel any more. **Not yet, as of
+  2026-12-09:** Vercel still builds a preview on every pull request (its check is still green on
+  them), so removing the origin now would break the toolbar on those previews for no gain. It is
+  three lines in one file; it costs nothing to leave until the Vercel project goes.
+- `README.md` still has a "Deploying to Vercel" section describing the old setup. Left deliberately
+  until the Vercel project is gone, so the instructions still match something real; it is scheduled
+  here rather than forgotten.
 - Update the Vercel rows in `CLAUDE.md` and `README.md`, and close owner-checklist item 6.
+
+### 6. Still outstanding after the cutover
+
+- [ ] **`RESEND_API_KEY` and `CONTACT_TO_EMAIL` on Netlify.** Still unset, so the enquiry backup
+      email is off: a visitor who fills the form but never presses send in WhatsApp is lost. The
+      cross-origin `/api/contact` check answering **204** rather than 403 is the live tell.
+      Only the owner can do it — both are `type: sensitive` on Vercel, which is write-only.
+- [ ] Re-check the Umami dashboard's site hostname, which may still say the old host.
+- [ ] Watch the first Netlify build after a `next/font/google` hiccup. Fonts are fetched from Google
+      at build time, and that failed a GitHub CI run on 2026-12-09; the same failure would fail a
+      Netlify deploy. Self-hosting the two families with `localFont` would remove the dependency.
 
 ## Known gaps to watch
 

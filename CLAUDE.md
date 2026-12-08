@@ -10,10 +10,18 @@ change to architecture, conventions, decisions or open items.
 **growDhandha**: the marketing site of Jatin Mangla, a freelance web and mobile developer in Delhi
 selling to Indian small businesses. It has one job: turn a visitor into a WhatsApp message.
 
-- Live: **https://jatinmangla.in** (Vercel, region `bom1`), bought 2026-12-03 and primary since
-  2026-12-04. **Moving to Netlify** — see `docs/NETLIFY-MIGRATION.md` and checklist item 6. `www` and the old `grow-dhandha-three.vercel.app` both 308 to the apex.
+- Live: **https://jatinmangla.in**, bought 2026-12-03 and primary since 2026-12-04. **Served by
+  Netlify since the DNS cutover on 2026-12-09** (project `grow-dhandha`); it was on Vercel
+  (`bom1`) before that. `www` now 301s to the apex from Netlify, and the old
+  `grow-dhandha-three.vercel.app` still 308s to it from Vercel, which is why that project is kept
+  for about 30 days. See `docs/NETLIFY-MIGRATION.md` and checklist item 6 for what is left.
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
-  Work on a branch and let the owner merge the PR (that is how the last two changes shipped).
+  Work on a branch and open a PR, then **merge it yourself once CI is green** — the owner asked for
+  this on 2026-12-09 ("you dont need my help to approve the merge"), because waiting on a merge
+  that was never a real review just queued the work. **Never merge on a red or pending `verify`
+  run**, since the merge is the deploy. This covers merging only: a DNS cutover, a production
+  env-var change, or anything that can take the live site down still gets asked first — the
+  2026-12-09 outage in `docs/NETLIFY-MIGRATION.md` is why.
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
   (mobile menu only). Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
@@ -148,12 +156,20 @@ only warns on performance.
   - Cross-page section links stay plain `<a>` on purpose, because a full load lands exactly. They
     carry an `eslint-disable` with the reason.
   - A new below-the-fold section gets `defer-render`.
-- **`ThemeScript` sweeps `<head>` before hydration, and that is not optional on Netlify.**
-  Netlify Edge injects an HTML comment (`<!-- This site is hosted on Netlify… utm_source=ai-legible`)
-  plus a newline into `<head>` on **every response**. React 19 hydrates the whole document, so that
-  one extra node made the head it was handed stop matching the head it rendered: error **#418** on
-  every page, the server tree discarded, the whole page re-rendered on the client. Vercel injects
-  nothing, so the same commit was clean there — which is why this looked like a code bug at first.
+- **`ThemeScript` sweeps `<head>` before hydration.** Netlify injects a promotional HTML comment
+  (`<!-- This site is hosted on Netlify… utm_source=ai-legible`) plus a newline into `<head>`.
+  React 19 hydrates the whole document, so that one extra node made the head it was handed stop
+  matching the head it rendered: error **#418** on every page, the server tree discarded, the whole
+  page re-rendered on the client. Vercel injects nothing, so the same commit was clean there —
+  which is why this looked like a code bug at first.
+  - **It only happens on the free `*.netlify.app` subdomain.** Measured 2026-12-09 right after the
+    cutover: `grow-dhandha.netlify.app` serves **1** comment in `<head>`, `jatinmangla.in` serves
+    **0**. The wording ("Anyone can build and deploy a site like this one for free") fits — it
+    advertises Netlify on the free subdomain, not on a customer's domain. **So the bug would have
+    disappeared at cutover on its own, and the sweep is now a no-op in production.** It is kept
+    because `grow-dhandha.netlify.app` is still the host used to verify deploys before DNS moves,
+    and because the next thing Netlify injects may not be a comment. Don't remove it on the grounds
+    that production looks clean — production looks clean *because* the domain is custom.
   - **There is no setting to turn it off.** `built_with_badge_enabled` and `hud_enabled` are both
     already `false` on the project; they control the badge *script*, not this comment. Netlify's own
     community forum has the question open with no answer.
@@ -404,9 +420,18 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    the App wants account-wide write). Three env vars are set there.
    [x] The React **#418** hydration fix is deployed and **confirmed in production on 2026-12-09**
    (`73bf462`), with Netlify's comment injection still happening and hydration succeeding anyway.
-   [ ] **DNS has not moved, and must not until the one remaining gate closes:** the Resend
-   variables set on Netlify (item 4), and `/api/contact` answering **403** rather than 204 to a
-   cross-origin POST. Written up in the runbook's step 3 and step 4.
+   [x] **DNS moved on 2026-12-09 and `jatinmangla.in` is served by Netlify.** The certificate
+   issued in 62 seconds; the first attempt earlier that day was rolled back after fifteen minutes
+   of HTTPS downtime because the certificate never appeared. Full verification and both attempts
+   are in the runbook's step 4. All mail records survived both writes (12/12 on
+   `scripts/verify-dns-cutover.mjs`).
+   [ ] Still open, and deliberately deferred while the Vercel project lives: the custom domain
+   stays attached to Vercel as the **rollback path**, `vercel.live` stays in the CSP because Vercel
+   still builds PR previews, and `README.md`'s "Deploying to Vercel" section stays accurate for
+   now. Runbook step 5.
+   [ ] Still open and **the owner's**: the Resend variables (item 4). `/api/contact` answering
+   **204** rather than 403 to a cross-origin POST is the live tell that the enquiry backup email
+   is off.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
    verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: the old profile
