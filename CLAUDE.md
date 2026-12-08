@@ -11,7 +11,7 @@ change to architecture, conventions, decisions or open items.
 selling to Indian small businesses. It has one job: turn a visitor into a WhatsApp message.
 
 - Live: **https://jatinmangla.in** (Vercel, region `bom1`), bought 2026-12-03 and primary since
-  2026-12-04. `www` and the old `grow-dhandha-three.vercel.app` both 308 to the apex.
+  2026-12-04. **Moving to Netlify** — see `docs/NETLIFY-MIGRATION.md` and checklist item 6. `www` and the old `grow-dhandha-three.vercel.app` both 308 to the apex.
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
   Work on a branch and let the owner merge the PR (that is how the last two changes shipped).
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
@@ -26,7 +26,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 67 unit, route, header and content-integrity tests
+npm test            # vitest run: 73 unit, route, header and content-integrity tests
 npm run build       # production build; run it before claiming a change works
 npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
@@ -333,7 +333,13 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    `send.jatinmangla.in` (see "Business email").
 5. [x] CareerPilot-AI: production `AUTH_PASSWORD` changed and the default removed (2026-09-26,
    recorded in that repo's `docs/PROJECT-STATUS.md`).
-6. [ ] Vercel Hobby is non-commercial only: upgrade to Pro, or move to Cloudflare Pages or Netlify.
+6. [ ] **Vercel Hobby is non-commercial only** — Vercel's own docs, re-checked 2026-12-08. The
+   decision (2026-12-08) is **Netlify's free tier**, which permits commercial use and has a
+   first-party Next.js runtime, so ISR and `next/image` keep working. Cloudflare was rejected:
+   OpenNext needs a KV/R2 binding for ISR, `next/image` is reported broken on Workers, and its
+   tooling does not guarantee Windows. The repo side is done (`netlify.toml`, Netlify-aware
+   `siteUrl`); the account, env vars and DNS are the owner's.
+   **Follow `docs/NETLIFY-MIGRATION.md` — the order matters, and step 4 can break the mail DNS.**
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
    verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: the old profile

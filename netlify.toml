@@ -1,0 +1,25 @@
+# Netlify build configuration.
+#
+# Why this file exists at all, when Netlify auto-detects Next.js: the Netlify
+# dashboard pins `@netlify/plugin-nextjs` to v4 for sites that do not declare
+# it, and v4 predates Next.js 15. This project is on Next 16, so the runtime
+# has to be named explicitly or the build fails in a confusing way.
+#
+# Next.js 16 itself needs no extra configuration on Netlify beyond this.
+# `next.config.ts` keeps owning redirects, rewrites and the security headers;
+# the runtime applies them, so none of that is duplicated here. Duplicating
+# them would be worse than useless, because the two copies would drift.
+
+[build]
+  command = "npm run build"
+  # The Next.js runtime reads the build output from here and turns the
+  # server-rendered routes into functions. Not `out/` — this is not a static
+  # export, and `/api/contact`, `/api/md` and the `.md` rewrites need a server.
+  publish = ".next"
+
+[build.environment]
+  # Matches the CI matrix in .github/workflows/ci.yml.
+  NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
