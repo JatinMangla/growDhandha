@@ -258,10 +258,19 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   would make `/privacy` inaccurate, and conflicts with `main`. **Re-confirmed 2026-12-08** against
   the published limits: Vercel Hobby gives 50K events/month, a 1-month window and **no** custom
   events or UTM; Umami Hobby gives 100K events/month, 6 months and custom events plus funnels. So
-  Vercel Web Analytics is the weaker free option, not a fallback — if its toggle is still on in the
-  dashboard it only shows an empty graph, because no `@vercel/analytics` script is in the app.
-  Vercel Speed Insights is likewise capped on Hobby (10K events per 30 days, 24h/7d ranges only,
-  all Core Web Vitals behind Pro); the `web_vitals` event replaces it for free.
+  Vercel Web Analytics is the weaker free option, not a fallback.
+- **What is actually switched on in the Vercel dashboard** (checked in the dashboard 2026-12-08,
+  correcting an earlier guess in this file):
+  - **Web Analytics: off.** `/analytics` shows the marketing splash with an **Enable** button and a
+    watermarked *"This preview shows demo data."* — the 18K visitors, `/docs` and `/changelog`
+    rows and Hacker News referrers there are Vercel's fixture, not this site. Nothing to turn off,
+    and nothing to read. Don't mistake that screen for real traffic.
+  - **Speed Insights: on, and collecting nothing.** `/speed-insights` renders the real dashboard
+    but only a "Get Started" panel, because `@vercel/speed-insights` is not a dependency. Harmless
+    where it is; the `web_vitals` event replaces it for free. Its ⋯ menu offers only "Upgrade to
+    Speed Insights Plus", so disabling it is not one click from that page.
+  - Hobby caps it anyway: 10K events per 30 days, 24h/7d ranges only, all Core Web Vitals behind
+    Pro.
 - `Accept: text/markdown` negotiation and the middleware were removed on purpose: an edge function
   on every page view wasn't worth it.
 - `/hi` uses system Devanagari fonts, not a web font (measured; see above).
@@ -298,9 +307,9 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    until 2026-12-08 because `connect-src` blocked `gateway.umami.is` (see "Analytics"). Two test
    events named `mcp_pipeline_test` / `mcp_pipeline_test_2` were fired at the live site that day
    while diagnosing, and were blocked, so they should not appear.
-   [ ] Turn **Web Analytics off** in the Vercel dashboard for `grow-dhandha`: it has recorded 0
-   visitors and 0 pageviews since the project began (checked 2026-12-08) because the app has no
-   `@vercel/analytics` script, and leaving it on just shows a dead graph next to the real data.
+   [x] Vercel Web Analytics needed no action: checked in the dashboard on 2026-12-08 and it was
+   never enabled (Enable button + demo data). **Speed Insights is** enabled and collects nothing;
+   leaving it on is harmless, and turning it off is the owner's call.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
    `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
    `send.jatinmangla.in` (see "Business email").
