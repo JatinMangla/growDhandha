@@ -26,7 +26,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 84 unit, route, header and content-integrity tests
+npm test            # vitest run: 89 unit, route, header and content-integrity tests
 npm run build       # production build; run it before claiming a change works
 npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
@@ -148,18 +148,28 @@ only warns on performance.
   - Cross-page section links stay plain `<a>` on purpose, because a full load lands exactly. They
     carry an `eslint-disable` with the reason.
   - A new below-the-fold section gets `defer-render`.
-- **Nothing but `ThemeScript` goes in the root layout's `<head>`.** An element written inside an
-  explicit `<head>` is a *positional* child of the React tree, so hydration compares it against
-  whatever sits at that index in the real document — and the host decides where hoisted metadata
-  gets flushed. Netlify moved the two markdown `<link>`s from head index 14 to 45 and raised React
-  **#418** on every page (2026-12-08), which makes React discard the server tree and re-render the
-  whole page on the client. Vercel and our own `next build` put them at 14, so the build was never
-  wrong. A `<link>` or `<meta>` rendered **anywhere else** is hoisted into the head by React 19 and
-  matched by its attributes, which no host can reorder; `ThemeScript` has to stay literal because
-  it must beat first paint and React does not hoist inline scripts.
-  `src/app/__tests__/layout-head.test.ts` fails if a `<link>` or `<meta>` is put back.
-  The llms.txt links stay out of `metadata.alternates` on purpose: a page that sets its own
-  `alternates` replaces that object wholesale and would lose them.
+- **`ThemeScript` sweeps `<head>` before hydration, and that is not optional on Netlify.**
+  Netlify Edge injects an HTML comment (`<!-- This site is hosted on Netlify… utm_source=ai-legible`)
+  plus a newline into `<head>` on **every response**. React 19 hydrates the whole document, so that
+  one extra node made the head it was handed stop matching the head it rendered: error **#418** on
+  every page, the server tree discarded, the whole page re-rendered on the client. Vercel injects
+  nothing, so the same commit was clean there — which is why this looked like a code bug at first.
+  - **There is no setting to turn it off.** `built_with_badge_enabled` and `hud_enabled` are both
+    already `false` on the project; they control the badge *script*, not this comment. Netlify's own
+    community forum has the question open with no answer.
+  - **It cannot be fixed in the markup.** Two attempts were built, deployed and measured, and
+    **neither worked**: moving the markdown `<link>`s out of `<head>`, then removing the explicit
+    `<head>` element altogether. React hydrates the document's head either way. Don't retry these.
+  - So `cleanHead` in `src/components/layout/ThemeScript.tsx` removes comment nodes and
+    whitespace-only text nodes that are **direct children of `<head>`** — nothing else — before the
+    React chunks load. It is safe only because our own build emits zero of either; an e2e test
+    asserts that against the real served HTML, and
+    `src/components/layout/__tests__/ThemeScript.test.ts` pins the blast radius (it must never
+    delete elements or meaningful text). **Don't let it grow into a general DOM scrubber.**
+  - Reproduced locally by proxying `next start` and injecting Netlify's exact comment — #418 through
+    the proxy, clean on the direct port, clean again through the proxy once the sweep landed.
+    The proxy recipe is in `docs/NETLIFY-MIGRATION.md`; use it before changing any of this.
+  - Remove the sweep the day Netlify stops injecting, and not before.
 - **Markdown for agents:**
   - `/llms.txt` and `/llms-full.txt`, plus `<page>.md` via rewrites in `next.config.ts` to
     `src/app/api/md/[[...path]]/route.ts`.

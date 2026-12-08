@@ -179,38 +179,83 @@ away and re-rendering the whole page on the client, so it costs real INP and TBT
 cosmetic warning. The e2e suite fails on any console error, so it would have caught this had it
 ever run against Netlify.
 
-How it was pinned down, because the first two suspects were wrong:
+**The cause is an HTML comment Netlify injects into `<head>` on every response:**
+
+```
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?...utm_source=ai-legible
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+```
+
+React 19 hydrates the whole document, so that single extra node means the head it is handed no
+longer matches the head it rendered. Vercel injects nothing, which is why the same commit was clean
+there.
+
+Four suspects were tested before the right one. Recording them so nobody repeats the work:
 
 | Suspect | Verdict |
 |---|---|
-| Netlify's injected badge script + HTML comment | **Not the cause.** Turned off (below), error stayed. |
-| `pretty_urls` HTML post-processing | **Not the cause.** Turned off, error stayed; setting restored. |
-| Head element *ordering* | **The cause.** |
+| The badge *script* (`/.netlify/scripts/hud`) | **Not it.** Turned off; error stayed. |
+| `pretty_urls` HTML post-processing | **Not it.** Turned off; error stayed; setting restored. |
+| Head element *ordering* (the 3 tags at index 14 vs 45) | **Not it.** Real, and harmless — see below. |
+| The injected **HTML comment** in `<head>` | **This.** Proven by local reproduction. |
 
-The served `<body>` markup is **byte-identical** between the two hosts, and both heads hold the
-same 50 elements — but Netlify moves three of them from head index **14 to 45**: the two markdown
-`<link>`s that `layout.tsx` wrote into `<head>`, plus Next's own `next-size-adjust`. Our own
-`next build` output puts them at 14, exactly where Vercel serves them, so **the build was never
-wrong** — Netlify's runtime re-flushes hoisted metadata elsewhere.
+The ordering difference is genuine — Netlify serves Next's `next-size-adjust` and the two markdown
+`<link>`s at head index 45 where Vercel and our own `next build` put them at 14 — but it is **not**
+what breaks hydration. React 19 hoists those and matches them by attribute. Don't chase it again.
 
-The fix is not Netlify-specific, and makes the site less fragile on any host: an element written
-inside an explicit `<head>` is a *positional* child of the React tree, so hydration compares it
-against whatever sits at that index in the real document. The same `<link>` rendered anywhere else
-is hoisted into the head by React 19 and matched by its **attributes**, which no host can reorder
-into a mismatch. So `<head>` now holds `ThemeScript` and nothing else — it has to be literal,
-because it must beat first paint and React does not hoist inline scripts — and the two `<link>`s
-moved into `<body>`.
+##### How it was proven, and how to re-test it
 
-They deliberately did **not** move into `metadata.alternates`: a page that sets its own
-`alternates` replaces that object wholesale and would silently lose them.
+The reorder does not reproduce off Netlify, so guessing was the only option until the injection was
+reproduced locally. `next start` on one port, a tiny proxy on another that inserts Netlify's exact
+comment into `<head>`:
 
-`src/app/__tests__/layout-head.test.ts` pins the rule and fails when a `<link>` or `<meta>` is put
-back into `<head>` (verified by reverting). An e2e test confirms React really does hoist both
-links into the head on `/`, `/pricing` and `/about`.
+```
+node scripts/inject-proxy.mjs     # proxies 3400 -> 3401, injecting the comment
+```
 
-> **Still to confirm:** the fix is verified locally only — the reorder does not reproduce off
-> Netlify, so the error can only be confirmed gone **after this is merged and deployed**. Re-check
-> the console on `grow-dhandha.netlify.app` before moving DNS.
+Same build, same code: **clean on 3400, #418 through 3401.** That turned a deploy-and-hope loop
+into a local one, and it is the only honest way to test a change to this.
+
+##### The fix
+
+`cleanHead` in `src/components/layout/ThemeScript.tsx` removes comment nodes and whitespace-only
+text nodes that are **direct children of `<head>`**, before the React chunks load. `ThemeScript` is
+the only code that runs early enough: it is a synchronous inline script in `<head>`, long before
+`hydrateRoot`.
+
+Verified through the proxy after the fix: **no #418 on `/`, `/pricing` or `/about`**, the theme
+class still applied (`js dark`, `colorScheme: dark`), zero comments left in the live head, all
+**51** head elements present, canonical and description intact, and all three markdown alternates
+still there.
+
+Two things **did not work** and should not be retried — both were built and measured:
+
+- Moving the markdown `<link>`s out of `<head>`.
+- Removing the explicit `<head>` element from the layout entirely.
+
+React hydrates the document's head whether or not the layout writes the element, so the injected
+comment breaks it either way. `layout.tsx` is therefore back to its original shape.
+
+The sweep is safe only because our own build emits **zero** comments and zero whitespace-only text
+nodes as direct children of `<head>`. An e2e test asserts exactly that against the real served
+HTML, so a future change that starts emitting a comment there fails the suite instead of having it
+silently eaten in production. `src/components/layout/__tests__/ThemeScript.test.ts` pins the blast
+radius — it must never remove elements or meaningful text — and fails if the sweep is taken out
+(verified by removing it).
+
+**Remove the sweep the day Netlify stops injecting, and not before.** Check with:
+
+```bash
+curl -s https://jatinmangla.in/ | sed -n '/<head/,/<\/head>/p' | grep -c '<!--'   # want 0
+```
+
+##### If this becomes a pattern, reconsider the host
+
+This is a vendor injecting markup into every response with no opt-out, and it cost a day. The
+sweep handles it, but Netlify can change what it injects whenever it likes, and the next thing may
+not be a comment. Vercel Pro at about $20/month remains the zero-work option, and the plan note at
+the top of this file still applies.
 
 #### Netlify's badge injection was turned off, and should stay off
 
