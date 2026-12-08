@@ -276,12 +276,20 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 | `@` | TXT | `google-site-verification=_KGMm…` — **Search Console; deleting it un-verifies the property** |
 | `@` | TXT | `zoho-verification=zb44987179.zmverify.zoho.com` |
 | `zmail._domainkey` | TXT | `v=DKIM1; k=rsa; p=MIGfMA0…` |
+| `413372307._domainkey` | TXT | `k=rsa; p=MIGfMA0…` — **a second DKIM key, undocumented until 2026-12-09** |
 | `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:jatin@jatinmangla.in; fo=1` |
 
 - The domain previously shipped Hostinger's "no mail" defaults — a **null MX** (`0 .`), `v=spf1 -all`
   and `p=reject`. All three had to go. Don't reinstate them.
 - **Never write the apex TXT records with `overwrite: true` without re-listing them first**: they
   share one name and type, so a partial write drops the Search Console and verification records.
+- **The full zone is 7 record sets**, and `dns_records_list` is the only honest inventory — this
+  table was missing `413372307._domainkey` until a zone read on 2026-12-09 surfaced it. Count the
+  sets before and after any write. Hostinger's `dns_records_update` with `overwrite: true` deletes
+  and recreates only the records matching **both** name and type, so writing `@`/`A` cannot touch
+  `@`/`MX` or `@`/`TXT` — but writing `@`/`TXT` would replace all three at once.
+  `dns_records_validate` takes the same payload and is read-only; run it first. Hostinger also
+  snapshots the zone on every update (`dns_snapshots_list`), which is the rollback path.
 - Free plan limits that shape decisions: **no IMAP/POP** (so the Zoho app is the only phone client,
   not Gmail), 5 GB, 5 users, forwarding restricted. Mail Lite (about ₹59/user/month, annual) lifts
   them if the no-IMAP restriction starts to hurt.

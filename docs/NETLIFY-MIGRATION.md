@@ -303,8 +303,64 @@ So when checking a change on Netlify, **always vary the URL**, and never trust a
 > 2. ✅ **Closed 2026-12-09.** The React #418 fix is merged, deployed (`73bf462`) and confirmed on
 >    the live Netlify URL with the injection still happening. See step 3.
 >
+> 3. ❌ **Open, and added on 2026-12-09 after it caused an outage.** Netlify must hold an **issued
+>    TLS certificate** for `jatinmangla.in` *before* DNS moves. See "The failed attempt" below.
+>
 > Moving DNS before gate 1 silently stops the enquiry backup emails, on a site whose only other
-> lead path is the visitor remembering to press send in WhatsApp.
+> lead path is the visitor remembering to press send in WhatsApp. Moving before gate 3 takes the
+> site off the air.
+
+#### The failed attempt on 2026-12-09 — read this before retrying
+
+The cutover was run and **rolled back after about fifteen minutes of HTTPS downtime.** Nothing was
+wrong with the DNS or with Netlify's configuration; the mistake was the order.
+
+What worked, and is therefore already proven:
+
+- The Hostinger write is precise. Only `@`/`A` and `www`/`CNAME` changed; the zone had **7 record
+  sets before and 7 after**, with all three Zoho `MX`, all three apex `TXT`, both DKIM keys and
+  DMARC untouched. Re-read straight after the write to confirm.
+- Netlify served the domain immediately: `http://jatinmangla.in` returned **200** with
+  `x-nf-request-id` within a minute of propagation.
+- `/.well-known/acme-challenge/` was reachable over plain HTTP, returned 404 for a fake token and
+  **did not redirect to HTTPS** — so ACME HTTP-01 validation was not blocked. Worth re-checking if
+  an HTTPS redirect is ever added, because that would break issuance permanently.
+
+What went wrong: **Netlify had no certificate for the domain and did not issue one within fifteen
+minutes.** It kept serving its default `*.netlify.app` wildcard — subject `CN=*.netlify.app`, SAN
+`*.netlify.app, netlify.app` — so every browser rejected it. Since every canonical, sitemap entry
+and Search Console record uses `https://`, the site was effectively down.
+
+The API is no help here, and this is the part worth remembering:
+
+| Call | Response |
+|---|---|
+| `GET /sites/:id/ssl` | `null` |
+| `POST /sites/:id/ssl` | **200 with a `null` body** — tells you nothing |
+| `GET /sites/:id/domains` | 404 |
+
+So there is no API signal for "certificate issued". The only reliable check is the TLS handshake
+itself: if the presented subject is `*.netlify.app` rather than `jatinmangla.in`, there is no
+certificate yet.
+
+**The fix for the retry: get the certificate issued while DNS still points at Vercel.** Netlify can
+validate and provision for a domain it does not yet serve, and the domain is already attached
+(step 4a), so this costs no downtime. Confirm with a TLS probe against the Netlify host, or the
+Netlify dashboard under Domain management, and only then move the records. The flip then takes
+effect in one TTL — 300 seconds — with no window at all.
+
+Rollback, for reference, took **180 seconds** and is simply the inverse write:
+
+```
+@    A      216.198.79.1
+www  CNAME  cname.vercel-dns.com.
+```
+
+Afterwards: `https://jatinmangla.in` 200 from Vercel on a valid `CN=jatinmangla.in` Let's Encrypt
+certificate, `www` 308, all eight pages 200, and `verify-dns-cutover.mjs --expect vercel` 12/12.
+
+**Keep the TTL at 300 on both records until the migration is finished.** It is what made the
+rollback take three minutes instead of an hour.
 
 DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers).
 
@@ -314,12 +370,71 @@ DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers
 > records are what make `hi@jatinmangla.in` work. See "Business email" in `CLAUDE.md`. Re-list the
 > records before writing any of them.
 
-1. Add the domain in Netlify, which will name the records it wants (an `A` record for the apex and
-   a `CNAME` for `www`).
-2. Change those records at Hostinger. Leave `TXT` and `MX` alone.
-3. Wait for Netlify to issue the certificate.
-4. Confirm `https://jatinmangla.in` serves from Netlify, then re-run the step 3 checklist against
-   the real domain.
+#### 4a. Domain attached in Netlify — **done 2026-12-09**
+
+`custom_domain = jatinmangla.in`, `domain_aliases = ["www.jatinmangla.in"]`, set through the API.
+This changes no DNS and had no effect on the live site: `https://jatinmangla.in` still answered
+`200` from Vercel (`x-vercel-id` present) straight afterwards, because DNS decides who serves,
+not this setting.
+
+**Netlify holds no DNS zone for the domain, and must not.** Verified via `GET /api/v1/dns_zones`
+(empty) after attaching. Delegating the zone to Netlify's nameservers would move the mail records
+out of Hostinger, which is how `hi@jatinmangla.in` would break. Attaching a custom domain does not
+do that; creating a DNS zone does. Don't.
+
+#### 4b. The exact edit — only two records change
+
+Current state captured 2026-12-09, straight from public DNS:
+
+| Host | Type | From (Vercel) | To (Netlify) |
+|---|---|---|---|
+| `@` | A | `216.198.79.1` | **`75.2.60.5`** |
+| `www` | CNAME | `cname.vercel-dns.com` | **`grow-dhandha.netlify.app`** |
+
+`www` also resolves to `76.76.21.61` and `66.33.60.130` today — that is Vercel flattening its own
+CNAME, not separate records to recreate.
+
+Netlify's external-DNS docs prefer an `ALIAS`/`ANAME`/flattened `CNAME` at the apex pointing to
+`apex-loadbalancer.netlify.com`, and give the `A` record to `75.2.60.5` as the fallback "only if
+the provider supports none of those". **Hostinger's editor offers no ALIAS or ANAME, so the `A`
+record is the right choice here.** Don't point the apex at the site's `*.netlify.app` A records
+(`13.215.239.219`, `52.74.6.109` at the time of writing) — those are regional and undocumented for
+this purpose.
+
+#### 4c. What must still be there afterwards
+
+These are in the same zone as the records above, and losing any of them is worse than a failed
+cutover. Captured 2026-12-09:
+
+| Host | Type | Value | Breaks if lost |
+|---|---|---|---|
+| `@` | MX | `10 mx.zoho.com`, `20 mx2.zoho.com`, `50 mx3.zoho.com` | all inbound mail |
+| `@` | TXT | `google-site-verification=_KGMmvyKLq3yUYh6H15hcVsq-tmoS536K79quM5gNHM` | Search Console property |
+| `@` | TXT | `v=spf1 include:zoho.com ~all` | outbound mail lands in spam |
+| `@` | TXT | `zoho-verification=zb44987179.zmverify.zoho.com` | Zoho domain ownership |
+| `zmail._domainkey` | TXT | `v=DKIM1; k=rsa; p=MIGfMA0…` | DKIM signing |
+| `_dmarc` | TXT | `v=DMARC1; p=quarantine; rua=mailto:jatin@jatinmangla.in; fo=1` | DMARC policy |
+
+The three apex `TXT` records share one name and type, so an editor that "replaces" that row can
+drop the other two. Re-list before and after.
+
+#### 4d. Then
+
+1. Wait for Netlify to issue the certificate.
+2. Run the checker — it verifies the switch **and** every record in 4c in one go:
+
+   ```bash
+   node scripts/verify-dns-cutover.mjs                  # after the change
+   node scripts/verify-dns-cutover.mjs --expect vercel  # before it
+   ```
+
+   It queries `1.1.1.1` and `8.8.8.8` rather than the local resolver, so a stale cache cannot make
+   a half-propagated cutover look finished, and it reads `x-nf-request-id` / `x-vercel-id` from a
+   real request rather than trusting DNS alone. It exits non-zero on any missing mail or
+   verification record. Both directions were tested on 2026-12-09, before the cutover: `--expect
+   vercel` passed 12/12, `--expect netlify` failed exactly the 3 switch checks with all 9 mail
+   checks still passing.
+3. Re-run the step 3 checklist against the real domain.
 
 ### 5. Afterwards
 
