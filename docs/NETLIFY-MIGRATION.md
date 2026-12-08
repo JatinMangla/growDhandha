@@ -303,8 +303,10 @@ So when checking a change on Netlify, **always vary the URL**, and never trust a
 > 2. ✅ **Closed 2026-12-09.** The React #418 fix is merged, deployed (`73bf462`) and confirmed on
 >    the live Netlify URL with the injection still happening. See step 3.
 >
-> 3. ❌ **Open, and added on 2026-12-09 after it caused an outage.** Netlify must hold an **issued
->    TLS certificate** for `jatinmangla.in` *before* DNS moves. See "The failed attempt" below.
+> 3. ⚠️ **Not a gate — an accepted cost.** The TLS certificate cannot be issued before DNS moves,
+>    so the cutover has an unavoidable window. It must be **bounded**, with the rollback decision
+>    made in advance rather than while the site is down. Follow "The retry procedure" below; it
+>    cost about fifteen minutes of downtime on 2026-12-09 when it was improvised.
 >
 > Moving DNS before gate 1 silently stops the enquiry backup emails, on a site whose only other
 > lead path is the visitor remembering to press send in WhatsApp. Moving before gate 3 takes the
@@ -343,11 +345,53 @@ So there is no API signal for "certificate issued". The only reliable check is t
 itself: if the presented subject is `*.netlify.app` rather than `jatinmangla.in`, there is no
 certificate yet.
 
-**The fix for the retry: get the certificate issued while DNS still points at Vercel.** Netlify can
-validate and provision for a domain it does not yet serve, and the domain is already attached
-(step 4a), so this costs no downtime. Confirm with a TLS probe against the Netlify host, or the
-Netlify dashboard under Domain management, and only then move the records. The flip then takes
-effect in one TTL — 300 seconds — with no window at all.
+##### There is no way to pre-issue the certificate — a window is unavoidable
+
+This file previously claimed the fix was to "get the certificate issued while DNS still points at
+Vercel". **That was wrong, and Netlify's docs do not support it.** Checked on 2026-12-09:
+
+- The HTTPS page only says *"If you add a custom domain, we will automatically provision a
+  certificate with Let's Encrypt"* — no pre-provisioning, and no stated provisioning time.
+- Issuance is gated on DNS. For aliases: *"DNS also needs to be configured in advance for all
+  aliases for us to include them on your certificate."* For a **custom** certificate Netlify
+  *"validates that the certificate matches the custom domain for your site and that the DNS record
+  for the domain is pointed at Netlify, then installs your certificate"* — so even uploading your
+  own certificate requires DNS to point at Netlify first.
+
+So the cutover has an inherent window between DNS moving and the certificate appearing. It cannot
+be designed away; it can only be **bounded and cheap**. Plan for that instead of hoping.
+
+What was ruled out as a cause, so it need not be re-checked:
+
+| Suspect | Verdict |
+|---|---|
+| A restrictive `CAA` record blocking Let's Encrypt | **No.** The apex has **no CAA record**, so any CA may issue. The CAA entries that show up under `www` belong to `cname.vercel-dns.com`, the CNAME target, and they permit `letsencrypt.org` anyway. |
+| An HTTP→HTTPS redirect breaking ACME HTTP-01 | **No.** `/.well-known/acme-challenge/` answered over plain HTTP, 404 for a fake token, no redirect. |
+| DNS not propagated | **No.** Public resolvers had the new records, and Netlify served the domain over HTTP. |
+
+##### The retry procedure
+
+1. Close the Resend gate first (gate 1), so nothing else is outstanding when the clock is running.
+2. Pick a quiet hour. The site has almost no traffic yet — no backlinks, and Umami collected
+   nothing before 2026-12-08 — so the window is cheap **now** in a way it will not be later. This
+   is an argument for finishing the migration sooner rather than letting it drift.
+3. Flip the two records. Keep TTL at 300.
+4. Immediately `POST /sites/:id/ssl` to nudge provisioning, then watch the handshake, which is the
+   only signal that means anything:
+
+   ```bash
+   node scripts/wait-for-cert.mjs --host jatinmangla.in --expect jatinmangla.in --deadline 1800
+   ```
+
+   It distinguishes the three outcomes — right certificate, **wrong** certificate, no connection —
+   and exits non-zero at the deadline. Exit 1 is the signal to roll back, and that decision should
+   be mechanical, not a judgement call made while a site is down.
+5. On success, run `verify-dns-cutover.mjs` and the step 3 checklist against the real domain.
+
+**Do not hand-roll the wait in the shell.** The ad-hoc check used during the outage reported
+success while the site was still broken: `curl` writes `000` on a TLS failure and a `|| echo 000`
+fallback appended a second one, so the value never matched the failure test. A check that can only
+report success is worse than no check.
 
 Rollback, for reference, took **180 seconds** and is simply the inverse write:
 
