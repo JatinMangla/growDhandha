@@ -307,10 +307,16 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 3. [x] Umami: site created and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set in Vercel (Production). The
    `cloud.umami.is` script is confirmed loading in production. Worth checking the site's domain in
    the Umami dashboard still says `jatinmangla.in` after the move.
-   [ ] **After the CSP fix deploys, check the Umami dashboard actually fills up.** It was empty
-   until 2026-12-08 because `connect-src` blocked `gateway.umami.is` (see "Analytics"). Two test
-   events named `mcp_pipeline_test` / `mcp_pipeline_test_2` were fired at the live site that day
-   while diagnosing, and were blocked, so they should not appear.
+   [x] **Collection verified in production on 2026-12-08**, after the CSP fix (PR #12) deployed:
+   `POST https://gateway.umami.is/api/send` returns **200** from `jatinmangla.in` with no CSP
+   violation, and a real `web_vitals` event arrived
+   (`{FCP:700, TTFB:58, LCP:700, CLS:0, path:'/services'}`). Before the fix the same call was a
+   `TypeError: Failed to fetch` with a `connect-src` violation. So the transport works end to end.
+   [ ] Still worth doing once there is traffic: confirm the **dashboard UI** actually fills up.
+   Note that history does not go back — everything before that deploy was dropped and is gone.
+   A handful of events on `/` and `/services` on 2026-12-08 are these verification runs, not
+   visitors. Two earlier test events, `mcp_pipeline_test` and `mcp_pipeline_test_2`, were fired
+   while the CSP still blocked them, so they should not appear at all.
    [x] Vercel Web Analytics needed no action: checked in the dashboard on 2026-12-08 and it was
    never enabled (Enable button + demo data). **Speed Insights is** enabled and collects nothing;
    leaving it on is harmless, and turning it off is the owner's call.
