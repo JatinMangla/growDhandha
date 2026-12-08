@@ -216,6 +216,25 @@ happened (`hero`, `header`, `floating`, `tier-business`, `faq`, …). One delega
 analytics code. To label a new CTA explicitly, add `data-cta="name"`; otherwise the id of its section
 is used. Unset, no script loads at all.
 
+Each visit also sends one `web_vitals` event — LCP, CLS, INP, TTFB, FCP and the path — from
+[`WebVitals`](src/components/layout/WebVitals.tsx). That is the *field* performance of the site on
+whatever phone and network a visitor really has, which is the number Google ranks on; `npm run
+lighthouse` only measures a lab load on one machine. It is the free replacement for Vercel Speed
+Insights and adds no third-party origin.
+
+> **If the Umami dashboard is empty, check the CSP first.** Umami Cloud serves its tracker from
+> `cloud.umami.is` but POSTs events to `gateway.umami.is`. With only the script host allowed, the
+> tracker loads, `window.umami` exists, the console stays clean, and every single event is dropped.
+> That is how this site collected nothing between launch and 2026-12-08. Both origins now come from
+> `src/lib/analytics.ts`, and `src/lib/__tests__/security-headers.test.ts` fails if the collect host
+> leaves `connect-src`.
+
+**Why not Vercel Web Analytics?** On the Hobby plan it allows 50K events a month, a one-month
+reporting window and no custom events or UTM parameters — so it could not record the button taps
+above, which are the only numbers that matter here. Umami's free tier gives 100K events, six months
+of history, custom events and funnels (figures checked 2026-12-08). If the Vercel toggle is still on
+in the dashboard it reports zero, because this app deliberately ships no `@vercel/analytics` script.
+
 ---
 
 ## SEO and AI search

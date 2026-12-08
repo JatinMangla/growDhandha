@@ -26,7 +26,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 npm run dev         # localhost:3000
 npm run typecheck   # tsc --noEmit --incremental false
 npm run lint        # eslint . (flat config, eslint.config.mjs; `next lint` no longer exists)
-npm test            # vitest run: 58 unit, route and content-integrity tests
+npm test            # vitest run: 67 unit, route, header and content-integrity tests
 npm run build       # production build; run it before claiming a change works
 npm run test:e2e    # playwright: 92 browser tests on port 3100 (needs a build first)
 npm run lighthouse  # lhci autorun on port 3200 (needs a build first)
@@ -130,11 +130,32 @@ only warns on performance.
   - **The path must travel as route segments, never `?path=`.** Query strings from rewrites don't
     reach the handler, and every `.md` URL silently served the homepage. This has regressed twice,
     and a test guards it. `/hi` has no markdown form.
-- **Conversion tracking:**
-  - `ConversionTracking` (one delegated listener) sends Umami events `whatsapp_click`,
-    `call_click`, `email_click` for `wa.me`, `tel:` and `mailto:` links.
-  - The label comes from the nearest `data-cta`, otherwise the section `id`.
-  - The contact form calls `track()` itself, since it uses `window.open` rather than a link.
+- **Analytics (Umami Cloud, cookieless):**
+  - **Umami Cloud uses two hosts, and the CSP needs both.** The tracker is served from
+    `cloud.umami.is` (`script-src`) and POSTs its events to `gateway.umami.is` (`connect-src`).
+    Allow only the first and the tracker loads, `window.umami` exists, nothing errors, and every
+    event is silently dropped — which is exactly what happened from launch until **2026-12-08**,
+    so the Umami dashboard was empty that whole time. Both origins come from
+    `UMAMI_SCRIPT_ORIGIN` / `UMAMI_COLLECT_ORIGINS` in `src/lib/analytics.ts`, which
+    `next.config.ts` imports, and `src/lib/__tests__/security-headers.test.ts` asserts the
+    collect host is in `connect-src` by **literal string** — never rewrite that test to loop over
+    the constant, or it will pass while the policy is broken.
+  - The e2e suite could not catch this: the tracker only renders when
+    `NEXT_PUBLIC_UMAMI_WEBSITE_ID` is set, and CI never sets it. That is why the guard is a unit
+    test on the policy. The e2e page test now also captures `securitypolicyviolation` events, not
+    just console errors.
+  - **Conversion tracking:** `ConversionTracking` (one delegated listener) sends `whatsapp_click`,
+    `call_click`, `email_click` for `wa.me`, `tel:` and `mailto:` links. The label comes from the
+    nearest `data-cta`, otherwise the section `id`. The contact form calls `track()` itself, since
+    it uses `window.open` rather than a link.
+  - **Field Core Web Vitals:** `WebVitals.tsx` (`useReportWebVitals`) sends **one** `web_vitals`
+    event per visit — LCP, CLS, INP, TTFB, FCP and the path — flushed on
+    `visibilitychange`/`pagehide`, deferred by a microtask so web-vitals settles LCP/CLS/INP
+    first. One event, not six, to keep the Umami quota in hand. Delivery is best effort: Umami
+    sends with `fetch`, not `sendBeacon`, so a hard navigation away can lose it. This is the free
+    stand-in for Vercel Speed Insights, and it adds no third-party origin.
+  - Budget: Umami Hobby is **100K events/month, 1 site, 6-month retention** (verified
+    2026-12-08). At ~2 events a visit that is ~50K visits/month.
 - **Contact form:**
   - WhatsApp hand-off; the phone field is optional.
   - If `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are set, it also `sendBeacon`s to `/api/contact`,
@@ -143,7 +164,11 @@ only warns on performance.
   - Nothing is stored.
 - **Security:** CSP and other headers are in `next.config.ts`. `script-src` keeps `'unsafe-inline'`
   deliberately; a nonce would force dynamic rendering. **Any new third-party origin must be added to
-  the CSP.** The e2e suite fails on any CSP console error.
+  the CSP — and check which directive it actually needs.** A service that loads a script from one
+  host and sends data to another needs an entry in both `script-src` and `connect-src`; getting
+  that wrong fails silently (see "Analytics" above). The e2e suite fails on any CSP console error
+  or `securitypolicyviolation` event, and `src/lib/__tests__/security-headers.test.ts` asserts the
+  policy itself.
 - **SEO:**
   - One JSON-LD `@graph` (`src/components/seo/JsonLd.tsx`, exported as `homepageGraph`).
   - It declares a service-area business: no street address or postcode. Never add a fake one.
@@ -230,7 +255,13 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   AI (`CareerPilot-AI`). shuraa-tax-portal and meramonitor-mcp-server are deliberately excluded.
 - **Analytics: Umami Cloud (cookieless).** PR #1 (Vercel Web Analytics, opened by the Vercel bot)
   should be closed, not merged. It duplicates Umami, can't record click events on the Hobby plan,
-  would make `/privacy` inaccurate, and conflicts with `main`.
+  would make `/privacy` inaccurate, and conflicts with `main`. **Re-confirmed 2026-12-08** against
+  the published limits: Vercel Hobby gives 50K events/month, a 1-month window and **no** custom
+  events or UTM; Umami Hobby gives 100K events/month, 6 months and custom events plus funnels. So
+  Vercel Web Analytics is the weaker free option, not a fallback — if its toggle is still on in the
+  dashboard it only shows an empty graph, because no `@vercel/analytics` script is in the app.
+  Vercel Speed Insights is likewise capped on Hobby (10K events per 30 days, 24h/7d ranges only,
+  all Core Web Vitals behind Pro); the `web_vitals` event replaces it for free.
 - `Accept: text/markdown` negotiation and the middleware were removed on purpose: an edge function
   on every page view wasn't worth it.
 - `/hi` uses system Devanagari fonts, not a web font (measured; see above).
@@ -263,6 +294,13 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 3. [x] Umami: site created and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set in Vercel (Production). The
    `cloud.umami.is` script is confirmed loading in production. Worth checking the site's domain in
    the Umami dashboard still says `jatinmangla.in` after the move.
+   [ ] **After the CSP fix deploys, check the Umami dashboard actually fills up.** It was empty
+   until 2026-12-08 because `connect-src` blocked `gateway.umami.is` (see "Analytics"). Two test
+   events named `mcp_pipeline_test` / `mcp_pipeline_test_2` were fired at the live site that day
+   while diagnosing, and were blocked, so they should not appear.
+   [ ] Turn **Web Analytics off** in the Vercel dashboard for `grow-dhandha`: it has recorded 0
+   visitors and 0 pageviews since the project began (checked 2026-12-08) because the app has no
+   `@vercel/analytics` script, and leaving it on just shows a dead graph next to the real data.
 4. [ ] Optional: Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, later `CONTACT_FROM_EMAIL`), redeploy.
    `CONTACT_TO_EMAIL` should now be `hi@jatinmangla.in`, and the verified sending domain
    `send.jatinmangla.in` (see "Business email").

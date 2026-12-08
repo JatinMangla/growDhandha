@@ -45,9 +45,28 @@ test.describe('every page', () => {
       });
       page.on('pageerror', (error) => problems.push(error.message));
 
+      // Listen for the violation event itself, not only its console line: a
+      // blocked `connect-src` beacon sent with `keepalive` can fail quietly,
+      // which is how Umami went a week without delivering a single event.
+      // The policy's own Umami hosts are asserted in
+      // src/lib/__tests__/security-headers.test.ts, since the tracker is not
+      // rendered here (no NEXT_PUBLIC_UMAMI_WEBSITE_ID in CI).
+      await page.addInitScript(() => {
+        document.addEventListener('securitypolicyviolation', (event) => {
+          const detail = `CSP blocked ${event.blockedURI} (${event.effectiveDirective})`;
+          (window as unknown as { __cspViolations?: string[] }).__cspViolations ??= [];
+          (window as unknown as { __cspViolations: string[] }).__cspViolations.push(detail);
+        });
+      });
+
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await page.waitForLoadState('networkidle');
+
+      const violations = await page.evaluate(
+        () => (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+      );
+      expect(violations).toEqual([]);
       expect(problems).toEqual([]);
     });
 
