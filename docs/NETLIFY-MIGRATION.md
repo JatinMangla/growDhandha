@@ -171,7 +171,17 @@ shorter on Netlify because `src/app/privacy/page.tsx:21` gates a paragraph on th
 variables. Reordering the checks to make this line go green would delete the signal and hide a
 deployment that silently drops enquiry emails. Set the variables instead, then expect 403.
 
-#### React error #418 on every Netlify page — fixed in the repo, needs a deploy to confirm
+#### React error #418 on every Netlify page — **fixed and confirmed in production 2026-12-09**
+
+Confirmed on the live Netlify deploy of `73bf462`, and the pass is a meaningful one rather than a
+vacuous one: **Netlify is still injecting the comment** (`1` comment in the served `<head>`), the
+sweep removes it (`0` in the live head), and hydration now **succeeds** — no `#418` on `/`,
+`/services`, `/pricing` or `/about`, 51 head elements intact, `js dark` applied, canonical right,
+all three markdown alternates present, and the Umami beacon still `200`.
+
+That combination is the proof. Before the fix the comment was in the served head *and* absent from
+the live head, because React had thrown the tree away and regenerated it; the error was the
+difference. Now the comment is still served, still absent live, and there is no error.
 
 Every page on Netlify threw React **#418**, "the server rendered HTML didn't match the client",
 while the same commit on Vercel was clean. React answers that by throwing the server-rendered tree
@@ -279,14 +289,22 @@ So when checking a change on Netlify, **always vary the URL**, and never trust a
 
 ### 4. Switch DNS (owner)
 
-> **Two gates first, both still open as of 2026-12-08:**
-> 1. `RESEND_API_KEY` and `CONTACT_TO_EMAIL` set on Netlify, and a cross-origin POST to
->    `/api/contact` answering **403** rather than 204.
-> 2. The React #418 fix merged, deployed, and the console confirmed clean on
->    `grow-dhandha.netlify.app` — checked on a `?cachebust=…` URL, for the caching reasons above.
+> **Two gates first. One is closed, one is not, as of 2026-12-09:**
+> 1. ❌ **Open.** `RESEND_API_KEY` and `CONTACT_TO_EMAIL` set on Netlify, and a cross-origin POST
+>    to `/api/contact` answering **403** rather than 204. The Netlify project still carries only
+>    the three `NEXT_PUBLIC_*` variables. **Only the owner can close this** — both are
+>    `type: sensitive` on Vercel, which is write-only, so the values cannot be read back by anyone,
+>    and `CONTACT_TO_EMAIL`'s real value is unknown. Don't guess it.
+>    ```bash
+>    netlify env:set RESEND_API_KEY   "<value>" --context production
+>    netlify env:set CONTACT_TO_EMAIL "<value>" --context production
+>    ```
+>    Then redeploy — `/privacy` is static, so its wording is decided at build time.
+> 2. ✅ **Closed 2026-12-09.** The React #418 fix is merged, deployed (`73bf462`) and confirmed on
+>    the live Netlify URL with the injection still happening. See step 3.
 >
-> Moving DNS before gate 1 silently stops the enquiry backup emails. Moving before gate 2 ships a
-> site that re-renders itself on the client on every page load.
+> Moving DNS before gate 1 silently stops the enquiry backup emails, on a site whose only other
+> lead path is the visitor remembering to press send in WhatsApp.
 
 DNS for `jatinmangla.in` lives at **Hostinger** (`*.dns-parking.com` nameservers).
 
