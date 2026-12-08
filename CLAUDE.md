@@ -394,9 +394,11 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    `https://grow-dhandha.netlify.app`. Deploy-on-push works (deploy key + build hook + push
    webhook, **not** the GitHub App, so no PR previews and no commit statuses — that is deliberate;
    the App wants account-wide write). Three env vars are set there.
-   [ ] **DNS has not moved, and must not until two gates close:** the Resend variables set on
-   Netlify (item 4), and the React #418 hydration fix deployed and confirmed. Both are written up
-   in the runbook's step 3.
+   [x] The React **#418** hydration fix is deployed and **confirmed in production on 2026-12-09**
+   (`73bf462`), with Netlify's comment injection still happening and hydration succeeding anyway.
+   [ ] **DNS has not moved, and must not until the one remaining gate closes:** the Resend
+   variables set on Netlify (item 4), and `/api/contact` answering **403** rather than 204 to a
+   cross-origin POST. Written up in the runbook's step 3 and step 4.
 7. [x] Buy a domain: `jatinmangla.in`, live 2026-12-04 and **finished 2026-12-05**. The vercel.app
    host 308s to it in code (verified in production), IndexNow submitted, Search Console and Bing
    verified, repo About pointed at `/services`. LinkedIn was deliberately skipped: the old profile
