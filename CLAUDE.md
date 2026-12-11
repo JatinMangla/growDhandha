@@ -326,7 +326,11 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   API is the only way in, and it needs OAuth: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and
   `ZOHO_REFRESH_TOKEN` from a **Self Client** at https://api-console.zoho.com with scope
   `ZohoMail.accounts.READ,ZohoMail.messages.READ`. **Those three are local tooling credentials —
-  keep them in `.env.local` and never add them to Netlify or Vercel.** The site never reads mail,
+  keep them in `.env.local` and never add them to Netlify or Vercel.** The script loads
+  `.env.local` itself via `process.loadEnvFile`, because only Next.js reads that file and these
+  scripts run under plain `node` — without it the keys sit in the documented place and still
+  report missing. It also tolerates a UTF-8 BOM, which otherwise gets parsed into the first key
+  and loses exactly the first variable (Notepad and `Out-File -Encoding utf8` both write one). The site never reads mail,
   so a refresh token in a hosting dashboard would be standing risk for no benefit. Hosts are
   Zoho's `.com` ones because the mailbox is on the **US** data centre; `ZOHO_ACCOUNTS_HOST` and
   `ZOHO_MAIL_HOST` override them, and accept a full `http://` origin so the script can be pointed
