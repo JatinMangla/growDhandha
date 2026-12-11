@@ -320,6 +320,29 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   SPF and DKIM stay independent of Zoho's.
 - DMARC is at `p=quarantine` deliberately: raise it to `p=reject` after a few weeks of clean
   `rua` reports.
+- **Reading the `rua` reports:** `node scripts/parse-dmarc.mjs <file|dir>`. Aggregate reports
+  arrive at `jatin@jatinmangla.in` as gzipped or zipped XML, so they are unreadable in a mail
+  client and go unread; the script unpacks them (it also takes the base64 a mail API returns),
+  prints each sending IP with its DKIM and SPF results, and exits non-zero if anything was
+  quarantined, rejected or failed DMARC. A message that fails SPF but passes **aligned DKIM**
+  still passes DMARC — that is forwarding, and it is listed separately rather than as a failure.
+- **Baseline, measured 2026-12-11** (7 reports, Dec 4–10 traffic, from Google, Microsoft and
+  GoDaddy): **23 messages, 100% DMARC pass, nothing quarantined or rejected.** Notes that bear on
+  the `p=reject` decision:
+  - Reports do arrive daily from Google, roughly a day in arrears — a report dated the 11th covers
+    the 10th. A day with no outbound mail produces no report, so weekend gaps are normal, not a
+    fault. Microsoft and GoDaddy report only occasionally.
+  - Almost all mail comes straight from Zoho (`165.173.180/182.x`) and passes SPF **and** DKIM.
+  - Three records passed on DKIM alone with SPF failing, all one forwarding path: a mailbox at
+    `serpbulls.com` (Namecheap shared hosting, `104.219.248.46`, which relays outbound through
+    MailChannels, `23.83.216.35`) auto-forwards mail from the domain, plus one Gmail forward. Not
+    spoofing — a forger could not produce a valid `zmail` signature. **This is the thing `p=reject`
+    would start bouncing** if a forwarder ever rewrote a message and broke the DKIM signature.
+  - 23 messages over a week is too thin to tighten on. Wait for `send.jatinmangla.in` (Resend,
+    owner checklist 4) to appear in reports and pass first: it is a new DKIM identity, and
+    tightening the policy before it has been seen passing would risk the enquiry-backup mail.
+  - The oldest report shows `p=none` for Dec 4 traffic and `p=quarantine` from Dec 7 on, which is
+    just the Dec 5 record change propagating. Not a regression.
 
 ## Decisions already made (don't re-litigate)
 
