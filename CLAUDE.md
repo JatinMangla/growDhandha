@@ -320,6 +320,25 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   SPF and DKIM stay independent of Zoho's.
 - DMARC is at `p=quarantine` deliberately: raise it to `p=reject` after a few weeks of clean
   `rua` reports.
+- **Checking the `rua` reports is `npm run dmarc`** — fetch, then parse. `npm run dmarc:check`
+  re-parses what is already downloaded, without touching the network.
+- **Fetching them:** `scripts/fetch-dmarc.mjs`. Zoho's free plan has no IMAP or POP, so the REST
+  API is the only way in, and it needs OAuth: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and
+  `ZOHO_REFRESH_TOKEN` from a **Self Client** at https://api-console.zoho.com with scope
+  `ZohoMail.accounts.READ,ZohoMail.messages.READ`. **Those three are local tooling credentials —
+  keep them in `.env.local` and never add them to Netlify or Vercel.** The site never reads mail,
+  so a refresh token in a hosting dashboard would be standing risk for no benefit. Hosts are
+  Zoho's `.com` ones because the mailbox is on the **US** data centre; `ZOHO_ACCOUNTS_HOST` and
+  `ZOHO_MAIL_HOST` override them, and accept a full `http://` origin so the script can be pointed
+  at a stub and tested without credentials. Downloads land in `dmarc-reports/`, which is
+  gitignored: the reports name the IPs of everyone who mails the domain, and they are re-fetchable.
+  Re-running skips what is already there. It exits **2** on a configuration problem, to stay
+  distinguishable from `parse-dmarc.mjs` exiting **1** on a report that actually failed DMARC.
+  The whole flow was verified end to end against a local stub shaped to Zoho's documented
+  responses — OAuth refresh, account lookup, search, `attachmentinfo`, attachment bytes, the
+  `Zoho-oauthtoken` header prefix (not `Bearer`), and attachment names being sanitised before they
+  become file paths. **It has not yet run against live Zoho**, because the credentials above are
+  the owner's to create.
 - **Reading the `rua` reports:** `node scripts/parse-dmarc.mjs <file|dir>`. Aggregate reports
   arrive at `jatin@jatinmangla.in` as gzipped or zipped XML, so they are unreadable in a mail
   client and go unread; the script unpacks them (it also takes the base64 a mail API returns),
