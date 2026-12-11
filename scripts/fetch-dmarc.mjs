@@ -31,6 +31,25 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// Only Next.js reads `.env.local`; plain `node` does not. Without this, the
+// credentials below would be sitting in the file the docs tell you to put
+// them in, and the script would still report them missing.
+for (const file of ['.env.local', '.env']) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // Absent, or an older Node without loadEnvFile: the env vars may still be
+    // exported in the shell, so let the missing-credentials check report it.
+  }
+}
+
+// A UTF-8 BOM gets parsed as part of the first key, so an env file saved by
+// Notepad or PowerShell's `Out-File -Encoding utf8` loses exactly its first
+// variable — and reports it missing while it is plainly there in the file.
+for (const [key, value] of Object.entries(process.env)) {
+  if (key.startsWith('﻿')) process.env[key.slice(1)] = value;
+}
+
 /** Bare hostname, or a full origin — the latter so the script can be pointed
  *  at a local stub and actually exercised without live credentials. */
 const origin = (host) =>
