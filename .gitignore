@@ -47,5 +47,9 @@ yarn-error.log*
 /playwright-report/
 /.lighthouseci/
 
+# downloaded DMARC reports — they name the IPs of everyone who mails the
+# domain, and they are re-fetchable, so they are not ours to commit
+/dmarc-reports/
+
 # Local Netlify folder
 .netlify
