@@ -341,8 +341,10 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   The whole flow was verified end to end against a local stub shaped to Zoho's documented
   responses — OAuth refresh, account lookup, search, `attachmentinfo`, attachment bytes, the
   `Zoho-oauthtoken` header prefix (not `Bearer`), and attachment names being sanitised before they
-  become file paths. **It has not yet run against live Zoho**, because the credentials above are
-  the owner's to create.
+  become file paths. **It then ran against live Zoho on 2026-12-12**, once the owner created the
+  Self Client: `npm run dmarc` fetched all 7 reports and parsed them in one command. So the
+  documented search (`subject:"Report Domain"::has:attachment`) is confirmed working against the
+  real API, not just the stub — it was the one part the stub could not prove.
 - **Reading the `rua` reports:** `node scripts/parse-dmarc.mjs <file|dir>`. Aggregate reports
   arrive at `jatin@jatinmangla.in` as gzipped or zipped XML, so they are unreadable in a mail
   client and go unread; the script unpacks them (it also takes the base64 a mail API returns),
