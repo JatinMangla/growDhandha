@@ -322,6 +322,17 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   `rua` reports.
 - **Checking the `rua` reports is `npm run dmarc`** — fetch, then parse. `npm run dmarc:check`
   re-parses what is already downloaded, without touching the network.
+- **A cloud scheduled task watches them daily**, so nobody has to remember to look: "DMARC watch —
+  jatinmangla.in" (`trig_01TyNTuxEaXGVeywumsrftSm`, 6 PM IST daily,
+  https://claude.ai/code/routines/trig_01TyNTuxEaXGVeywumsrftSm). It cannot run
+  `fetch-dmarc.mjs` — that needs the owner's local credentials — so it reads the mailbox through
+  the **Zoho Mail claude.ai connector** instead, writes each attachment's base64 to a file and runs
+  `parse-dmarc.mjs` on it from a fresh clone. Same parser as the local command, so the two cannot
+  drift apart. It answers in one line when everything passes and only elaborates on a real failure,
+  and it is told that SPF-fail with aligned-DKIM-pass is the known forwarding path and must not be
+  reported as a problem — without that it would cry wolf most weeks. Verified on 2026-12-14: its
+  first run returned the same 7 messages for Dec 10–13 that `npm run dmarc` did locally.
+  **Don't build a second watcher**; change or disable this one.
 - **Fetching them:** `scripts/fetch-dmarc.mjs`. Zoho's free plan has no IMAP or POP, so the REST
   API is the only way in, and it needs OAuth: `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and
   `ZOHO_REFRESH_TOKEN` from a **Self Client** at https://api-console.zoho.com with scope
