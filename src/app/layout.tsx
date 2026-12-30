@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { FloatingWhatsApp } from '@/components/layout/FloatingWhatsApp';
 import { Header } from '@/components/layout/Header';
 import { ScrollProgress } from '@/components/layout/ScrollProgress';
+import { SiteChrome } from '@/components/layout/SiteChrome';
 import { ThemeScript } from '@/components/layout/ThemeScript';
 import { WebVitals } from '@/components/layout/WebVitals';
 import { PointerFX } from '@/components/ui/PointerFX';
@@ -139,11 +140,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ConversionTracking />
         <RevealObserver />
         <PointerFX />
-        <ScrollProgress />
-        <Header />
+        <SiteChrome>
+          <ScrollProgress />
+          <Header />
+        </SiteChrome>
         <main id="main">{children}</main>
-        <Footer />
-        <FloatingWhatsApp />
+        <SiteChrome>
+          <Footer />
+          <FloatingWhatsApp />
+        </SiteChrome>
         {umamiWebsiteId ? (
           <>
             <Script src={UMAMI_SCRIPT_SRC} data-website-id={umamiWebsiteId} strategy="afterInteractive" />

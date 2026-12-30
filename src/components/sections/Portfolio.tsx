@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { ArrowUpRight, Github } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { CardFx } from '@/components/ui/PointerFX';
 import { Reveal } from '@/components/ui/Reveal';
@@ -23,7 +23,7 @@ export function Portfolio() {
         <SectionHeading
           eyebrow="Selected work"
           title="Real problems, and what changed after"
-          description="Products I have built and shipped myself, then professional work on enterprise platforms. Work under agreement is described by the problem it solved rather than by screenshots."
+          description="Open a demo and click around: sample data, no sign-up. Products I built myself come first, then professional work on enterprise platforms, which is described by the problem it solved rather than by screenshots."
         />
 
         <ul className="grid gap-5 lg:grid-cols-2">
@@ -96,8 +96,20 @@ export function Portfolio() {
                     ))}
                   </ul>
 
-                  {project.href || project.repo ? (
-                    <div className="flex flex-wrap gap-x-6">
+                  {project.demo || project.href || project.repo ? (
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                      {project.demo ? (
+                        <ButtonLink
+                          href={project.demo.href}
+                          {...(project.demo.href.startsWith('/')
+                            ? {}
+                            : { target: '_blank', rel: 'noopener noreferrer' })}
+                        >
+                          {project.demo.label}
+                          <span className="sr-only"> of {project.name}</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </ButtonLink>
+                      ) : null}
                       {project.href ? (
                         <a
                           href={project.href}

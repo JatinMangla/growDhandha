@@ -139,7 +139,19 @@ only warns on performance.
   linked from the footer only (the header is for small-business buyers), shows no retail prices and
   has no markdown form. Quote time, update cadence, payment and ownership terms live in
   `partnerTerms` (defaults chosen 2026-12-07 at the owner's request; no rate figure).
-- **Projects** (`src/data/projects.ts`) have `kind: 'product' | 'client' | 'employer'`, shown on
+- **Demos** (`/demo/<slug>`, added 2026-12-30): clickable sandboxes with sample data, opened from the
+  project cards.
+  - **`src/demos` is generated. Never edit it.** The demos are written in the portfolio repo
+    (`D:\git\Portfolio\portfolio`, `app/routes/demo.*` and `app/components/demo`) and copied by
+    `npm run sync-demos` (`-- --check` only reports). It is excluded from lint and Tailwind.
+  - Ours to edit: `src/data/demos.ts` (names, descriptions, WhatsApp messages),
+    `src/lib/demo-host.tsx` (links, theme, buttons; same exports as the portfolio's
+    `demo-host.tsx`) and `DemoLoader.tsx`.
+  - **Kept out of search on purpose:** noindex and not in the sitemap. So they are not in
+    `INDEXABLE`; `e2e/demos.spec.ts` covers them instead of `PAGES`.
+  - `SiteChrome` hides the header, footer and floating button there. The demo's own button carries
+    `data-cta="demo"` for conversion tracking.
+- **Projects** (`src/data/projects.ts`) have `kind: 'product' | 'client' | 'employer' | 'prototype'`, shown on
   the card. Own products come first. Apps behind a private login link `repo`, not `href`. Setting
   `image` swaps the monogram art for a screenshot from `public/projects/`.
 - **"Recently shipped"** (`src/lib/github.ts`) lists public repos tagged with the GitHub topic
@@ -386,6 +398,10 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
   related stats. It is labelled "Professional work".
 - The portfolio adds Kundli Predict (`predict`), Personal Vault (`personal-vault`) and CareerPilot
   AI (`CareerPilot-AI`). shuraa-tax-portal and meramonitor-mcp-server are deliberately excluded.
+- **"Ask Your Data"** is shown at the owner's request (2026-12-30) and is anonymised on purpose. This
+  repo is public too: never write here, in code or in a commit what it was built against.
+- **Insurance Voice Assistant** is a hackathon prototype, not an SBI Life product. Always say so where it
+  appears, and never use SBI Life's logo.
 - **Analytics: Umami Cloud (cookieless).** PR #1 (Vercel Web Analytics, opened by the Vercel bot)
   should be closed, not merged. It duplicates Umami, can't record click events on the Hobby plan,
   would make `/privacy` inaccurate, and conflicts with `main`. **Re-confirmed 2026-12-08** against

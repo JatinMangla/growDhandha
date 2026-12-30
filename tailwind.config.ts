@@ -9,7 +9,8 @@ const token = (name: string) => `rgb(var(${name}) / <alpha-value>)`;
 
 const config: Config = {
   darkMode: 'class',
-  content: ['./src/**/*.{ts,tsx,mdx}'],
+  // The demos bring their own CSS modules; scanning them only adds stray utilities.
+  content: ['./src/**/*.{ts,tsx,mdx}', '!./src/demos/**'],
   theme: {
     extend: {
       colors: {

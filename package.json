@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
+    "sync-demos": "node scripts/sync-demos.mjs",
     "dmarc": "node scripts/fetch-dmarc.mjs && node scripts/parse-dmarc.mjs dmarc-reports",
     "dmarc:check": "node scripts/parse-dmarc.mjs dmarc-reports"
   },

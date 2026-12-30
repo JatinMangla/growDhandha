@@ -77,9 +77,12 @@ export type Project = {
   /**
    * Whose work this is, shown on the card so a reader never has to guess:
    * `product` — built and shipped on my own; `client` — built for a paying
-   * client; `employer` — professional work done in a job, shown with permission.
+   * client; `employer` — professional work done in a job, shown with permission;
+   * `prototype` — a hackathon build, never used by real customers.
    */
-  kind: 'product' | 'client' | 'employer';
+  kind: 'product' | 'client' | 'employer' | 'prototype';
+  /** A demo anyone can click through: ours at /demo/<slug>, or the product's own. */
+  demo?: { href: string; label: string };
   /** Public live link; omit for work under NDA or apps behind a private login. */
   href?: string;
   /** Public source repository. */
