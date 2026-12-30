@@ -119,6 +119,7 @@ export function homepageMarkdown(repos: ShippedRepo[] = []): string {
           `### ${project.name} — ${project.category} (${project.year}, ${projectKindLabel[project.kind].toLowerCase()})\n\n` +
           `**Problem:** ${project.problem}\n\n**What I did:** ${project.solution}\n\n**Result:** ${project.result}\n\n` +
           `Stack: ${project.stack.join(', ')}` +
+          (project.demo ? `\n\nDemo: ${new URL(project.demo.href, siteUrl).href}` : '') +
           (project.repo ? `\n\nSource: ${project.repo}` : ''),
       )
       .join('\n\n')}`,
