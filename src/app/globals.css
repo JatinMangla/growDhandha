@@ -226,7 +226,7 @@
      page renders fully visible rather than blank.                        */
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(12px);
     transition:
       opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
       transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
@@ -245,7 +245,8 @@
     opacity: 0;
     transform: translateY(22px);
     animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: calc(120ms + var(--i, 0) * 90ms);
+    /* Short on purpose: the browser cannot count LCP while these are hidden. */
+    animation-delay: calc(var(--i, 0) * 50ms);
   }
 
   @keyframes hero-rise {
@@ -263,6 +264,40 @@
 
   .js [data-reveal].is-revealed .process-spine {
     transform: scaleY(1);
+  }
+
+  /* --- Mobile menu ------------------------------------------------------
+     Enter and exit without an animation library. The panel stays mounted and
+     its grid row animates between 0fr and 1fr; `visibility` flips after the
+     exit so the closed menu leaves the tab order and accessibility tree.  */
+  .mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0s 0.32s;
+  }
+
+  .mobile-menu[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .mobile-menu[data-open='true'] .mobile-menu-item {
+    animation: menu-item-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 50ms);
+  }
+
+  @keyframes menu-item-in {
+    from {
+      opacity: 0;
+      transform: translateX(-12px);
+    }
   }
 
   /* --- Headline assembly ------------------------------------------------
@@ -286,7 +321,7 @@
   .js .word-mask > span {
     transform: translateY(105%);
     animation: word-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    animation-delay: calc(180ms + var(--w, 0) * 55ms);
+    animation-delay: calc(40ms + var(--w, 0) * 40ms);
   }
 
   @keyframes word-rise {
@@ -308,8 +343,9 @@
      `contain-intrinsic-size` supplies a placeholder height until a section is
      first rendered, which means anchor targets deep in the page would land in
      the wrong place on a cold load. `AnchorScroll` removes the deferral the
-     instant a visitor navigates to an anchor — by then the initial-load win
-     has already been banked. Gated on `.js` so that without JavaScript, where
+     instant a visitor navigates to an anchor, and otherwise section by section
+     from the visitor's first input, so the page does not change height
+     under someone scrolling. By then the initial-load win is banked. Gated on `.js` so that without JavaScript, where
      that correction cannot run, anchors stay exact. */
   .js .defer-render {
     content-visibility: auto;
@@ -547,42 +583,10 @@
    -------------------------------------------------------------------------- */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Reveals become genuinely scroll-linked: scrub back and forth with the
-       scrollbar and the content tracks it, instead of firing once at a
-       threshold. `--reveal-order` staggers siblings by shifting the range. */
-    /* The spine wrapper spans the whole timeline; an entry-range fade over
-       an element that tall would leave it invisible for most of the scroll,
-       so it opts out and only its inner fill animates. */
-    .js [data-reveal]:not(.reveal-static) {
-      opacity: 1;
-      transform: none;
-      transition: none;
-      animation: reveal-scrub linear both;
-      animation-timeline: view();
-      animation-range: entry calc(2% + var(--reveal-order, 0) * 4%) entry
-        calc(62% + var(--reveal-order, 0) * 4%);
-    }
-
-    /* Opacity and translation only. An earlier version also scaled from
-       0.985, which re-rasterises every glyph on each scroll frame — text goes
-       soft while it moves, and measured hit areas shrink below their 44px
-       minimum mid-scrub. Not worth it for an effect nobody can see. */
-    /* Opacity resolves at 45%, the travel continues to 100%. Text is fully
-       opaque for most of its movement instead of drifting up half-faded,
-       which reads better and keeps contrast honest the whole way. */
-    @keyframes reveal-scrub {
-      0% {
-        opacity: 0;
-        transform: translateY(26px);
-      }
-      45% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 1;
-        transform: none;
-      }
-    }
+    /* Reveals are deliberately NOT here. Scrubbing ~40 text blocks against the
+       scroll position made content move at a different speed from the page on
+       every wheel notch, and was the largest cost of scrolling (measured
+       2026-12-31). They play once, from RevealObserver, instead. */
 
     /* The process spine fills in step with the scroll rather than on a timer. */
     .js .process-spine {
@@ -669,8 +673,7 @@
 
 /* ==========================================================================
    Reduced motion — honour the OS setting, keep everything legible.
-   Framer Motion variants also read this via useReducedMotion().
-   ========================================================================== */
+    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

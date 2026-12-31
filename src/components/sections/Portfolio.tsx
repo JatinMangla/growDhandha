@@ -1,7 +1,6 @@
-import Image from 'next/image';
 import { ArrowRight, ArrowUpRight, Github } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
-import { CardFx } from '@/components/ui/PointerFX';
+import { CardFx } from '@/components/ui/CardFx';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { projectKindLabel, projects } from '@/data/projects';
@@ -15,6 +14,30 @@ const accentBanner: Record<Project['accent'], string> = {
   accent: 'from-accent/25 to-brand/10 text-accent-ink',
   gold: 'from-gold/30 to-accent/10 text-fg',
 };
+
+/** Next's image optimiser. The width must be one of its default `deviceSizes`. */
+const optimised = (src: string, width: 640 | 1080 | 1920) =>
+  `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+
+/**
+ * A plain lazy `<img>` on the same optimiser as `next/image`. Importing
+ * `next/image` at all adds ~6 KB of JavaScript to the homepage, even while no
+ * project has a screenshot.
+ */
+function ProjectImage({ src, alt }: { src: string; alt: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- see above
+    <img
+      src={optimised(src, 1080)}
+      srcSet={([640, 1080, 1920] as const).map((width) => `${optimised(src, width)} ${width}w`).join(', ')}
+      sizes="(min-width: 1024px) 40rem, 100vw"
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className="parallax-art absolute inset-0 h-full w-full object-cover object-top"
+    />
+  );
+}
 
 export function Portfolio() {
   return (
@@ -38,13 +61,7 @@ export function Portfolio() {
                   )}
                 >
                   {project.image ? (
-                    <Image
-                      src={project.image.src}
-                      alt={project.image.alt}
-                      fill
-                      sizes="(min-width: 1024px) 40rem, 100vw"
-                      className="parallax-art object-cover object-top"
-                    />
+                    <ProjectImage {...project.image} />
                   ) : (
                     <>
                       <span className="ruled-paper parallax-art absolute inset-0 opacity-25" aria-hidden="true" />

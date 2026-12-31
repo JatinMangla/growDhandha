@@ -2,8 +2,22 @@ import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { techGroups, techMarquee } from '@/data/tech';
 
+/** Names joined with wide spaces: one text node per lane, not an element per name. */
+const GAP = '\u2003\u2003';
+const forwards = techMarquee.join(GAP) + GAP;
 /** The second lane runs the list backwards so the two never sync up. */
-const reversedMarquee = [...techMarquee].reverse();
+const backwards = [...techMarquee].reverse().join(GAP) + GAP;
+
+/** The text twice over, so sliding by exactly half loops seamlessly. */
+function Lane({ text, className }: { text: string; className: string }) {
+  return (
+    <div
+      className={`w-max whitespace-pre font-display text-lg font-medium text-subtle motion-reduce:animate-none ${className}`}
+    >
+      {text + text}
+    </div>
+  );
+}
 
 export function TechStack() {
   return (
@@ -50,27 +64,8 @@ export function TechStack() {
           WebkitMaskImage: 'linear-gradient(to right, transparent, black 12%, black 88%, transparent)',
         }}
       >
-        <div className="flex w-max animate-marquee-x gap-8 pr-8 motion-reduce:animate-none">
-          {[...techMarquee, ...techMarquee].map((item, index) => (
-            <span
-              key={`a-${item}-${index}`}
-              className="whitespace-nowrap font-display text-lg font-medium text-subtle"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex w-max animate-marquee-x-reverse gap-8 pr-8 motion-reduce:animate-none">
-          {[...reversedMarquee, ...reversedMarquee].map((item, index) => (
-            <span
-              key={`b-${item}-${index}`}
-              className="whitespace-nowrap font-display text-lg font-medium text-subtle"
-            >
-              {item}
-            </span>
-          ))}
-        </div>
+        <Lane text={forwards} className="animate-marquee-x" />
+        <Lane text={backwards} className="animate-marquee-x-reverse" />
       </div>
     </section>
   );

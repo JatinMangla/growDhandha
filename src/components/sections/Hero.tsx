@@ -33,7 +33,7 @@ export function Hero() {
 
       <div className="hero-enter shell relative flex flex-col items-start gap-7">
         <div style={step(0)} className="flex flex-wrap items-center gap-3">
-          <span className="aurora-ring inline-flex items-center gap-2 rounded-pill border border-line bg-surface/80 px-3.5 py-1.5 font-mono text-eyebrow uppercase text-muted backdrop-blur">
+          <span className="aurora-ring inline-flex items-center gap-2 rounded-pill border border-line bg-surface px-3.5 py-1.5 font-mono text-eyebrow uppercase text-muted">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
@@ -101,7 +101,7 @@ export function Hero() {
 
         <p
           style={step(6)}
-          className="inline-flex items-start gap-2.5 rounded-card border border-line bg-surface/70 p-4 text-sm text-muted backdrop-blur sm:items-center"
+          className="inline-flex items-start gap-2.5 rounded-card border border-line bg-surface p-4 text-sm text-muted sm:items-center"
         >
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink sm:mt-0" aria-hidden="true" />
           <span>

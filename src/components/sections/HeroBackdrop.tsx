@@ -35,19 +35,19 @@ export function HeroBackdrop() {
 
       {/* Colour washes. The wrapper parallaxes, the inner element drifts, so
           the two transforms compose instead of overwriting each other. Below
-          `sm` they hold still: a 40rem animated blur is real GPU and battery
-          cost on a phone for motion few would notice. */}
+          `sm` they hold still, to save battery on a phone. The softness is in the
+          gradient stops; a 110px blur filter here made scrolling stutter. */}
       <div className="parallax-layer absolute inset-0" style={layer(26)}>
         <div
-          className="animate-wash-a absolute -left-[18%] -top-[28%] h-[42rem] w-[42rem] rounded-full opacity-[0.22] blur-[110px] will-change-transform max-sm:animate-none max-sm:will-change-auto dark:opacity-[0.30]"
-          style={{ background: 'radial-gradient(circle, rgb(var(--c-brand)) 0%, transparent 65%)' }}
+          className="animate-wash-a absolute -left-[18%] -top-[28%] h-[42rem] w-[42rem] rounded-full opacity-[0.22] will-change-transform max-sm:animate-none max-sm:will-change-auto dark:opacity-[0.30]"
+          style={{ background: 'radial-gradient(circle, rgb(var(--c-brand) / 0.7) 0%, rgb(var(--c-brand) / 0.35) 32%, rgb(var(--c-brand) / 0.1) 54%, transparent 70%)' }}
         />
       </div>
 
       <div className="parallax-layer absolute inset-0" style={layer(18)}>
         <div
-          className="animate-wash-b absolute -right-[14%] top-[6%] h-[34rem] w-[34rem] rounded-full opacity-[0.18] blur-[110px] will-change-transform max-sm:animate-none max-sm:will-change-auto dark:opacity-[0.26]"
-          style={{ background: 'radial-gradient(circle, rgb(var(--c-accent)) 0%, transparent 65%)' }}
+          className="animate-wash-b absolute -right-[14%] top-[6%] h-[34rem] w-[34rem] rounded-full opacity-[0.18] will-change-transform max-sm:animate-none max-sm:will-change-auto dark:opacity-[0.26]"
+          style={{ background: 'radial-gradient(circle, rgb(var(--c-accent) / 0.7) 0%, rgb(var(--c-accent) / 0.35) 32%, rgb(var(--c-accent) / 0.1) 54%, transparent 70%)' }}
         />
       </div>
 

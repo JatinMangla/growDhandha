@@ -26,8 +26,8 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
   run**, since the merge is the deploy. This covers merging only: a DNS cutover, a production
   env-var change, or anything that can take the live site down still gets asked first — the
   2026-12-09 outage in `docs/NETLIFY-MIGRATION.md` is why.
-- Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3, Framer Motion
-  (mobile menu only). Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
+- Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3.
+  No animation library. Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
   `/blog/[slug]`, `/about`, `/partners` (for agencies), `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
   sitemap, robots, manifest, icons and OG images.
@@ -160,8 +160,19 @@ only warns on performance.
 - **Testimonials** (`src/data/testimonials.ts`) must be real quotes only. The section is hidden
   while the file is empty.
 - **Motion is CSS-first.** `Reveal` is a *server* component that only stamps `data-reveal`; one
-  `RevealObserver` drives all of them. Scroll-driven timelines live in `globals.css`. Framer Motion
-  is used only in the lazily loaded `MobileMenu`.
+  `RevealObserver` drives all of them. Scroll-driven timelines live in `globals.css`. There is
+  no animation library: Framer Motion was removed on 2026-12-31, and the mobile menu's enter and
+  exit are CSS (`.mobile-menu`).
+  - **Keep scrolling cheap** (fixed 2026-12-31 after the owner reported jitter). Reveals play once and
+    are never scrubbed against scroll; no `backdrop-blur` on the header, no large `blur-[…]` filters
+    in the hero, no layout reads in scroll handlers. `AnchorScroll` releases `.defer-render`
+    sections one by one from the visitor's first input (doing it right after load cost ~130 ms of
+    TBT, measured), because swapping the 900px placeholder for the real height
+    mid-scroll made the page jump.
+  - **Lazy-loaded:** the mobile menu (first open), the cursor effects in `src/lib/pointer-fx.ts` (mouse
+    devices only, so phones never fetch them) and each demo. The homepage's HTML is serialized
+    twice (markup plus React's payload), so repeated elements cost double: keep decoration to few
+    nodes, as the `TechStack` lanes do.
 - **Links and prefetch:** use `prefetch={false}` on any `<Link>` that appears on every page (header
   logo, language switch). Prefetching the whole homepage payload on every load was measured
   costing LCP.
