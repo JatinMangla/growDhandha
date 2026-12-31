@@ -3,7 +3,7 @@ import { seoTitle } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowRight, PenLine } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
-import { CardFx } from '@/components/ui/PointerFX';
+import { CardFx } from '@/components/ui/CardFx';
 import { LedgerRule } from '@/components/ui/LedgerRule';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { plannedTopics, posts } from '@/data/posts';

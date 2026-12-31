@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Check, MessageCircle } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { LedgerRule } from '@/components/ui/LedgerRule';
-import { CardFx } from '@/components/ui/PointerFX';
+import { CardFx } from '@/components/ui/CardFx';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { customOption, pricingAssurances, pricingTiers } from '@/data/pricing';

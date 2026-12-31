@@ -1,7 +1,7 @@
 # growDhandha
 
 Marketing site for **Jatin Mangla** — freelance web & mobile development for Indian small businesses.
-Built with Next.js (App Router), TypeScript, Tailwind CSS and Framer Motion.
+Built with Next.js (App Router), TypeScript and Tailwind CSS.
 
 Its single job is to turn a visitor into a WhatsApp message.
 
@@ -152,18 +152,17 @@ Three techniques, chosen by what each costs the page.
 
 **1. Scroll-driven CSS timelines — the bulk of it, at zero JavaScript.**
 `animation-timeline: view()` and `scroll()` let the browser link an animation to scroll position
-itself, off the main thread: no observer, no listener, nothing to hydrate. They drive the section
-reveals (which genuinely scrub — drag the scrollbar and the content tracks it), the process spine
+itself, off the main thread: no observer, no listener, nothing to hydrate. They drive the process spine
 filling, the hero's parallax depth layers, the drift on project card art, and the scroll progress
 bar. Chromium 115+, which is most of the Android traffic this site is built for; wrapped in
-`@supports`, so Safari and Firefox fall back to the IntersectionObserver reveals and get a simpler
-version of the same choreography.
+`@supports`, so Safari and Firefox get a simpler version. Section reveals are not scroll-linked: they
+play once, from one IntersectionObserver, because scrubbing them made scrolling stutter.
 
 **2. Pointer-reactive surfaces — desktop only.**
 [`PointerFX`](src/components/ui/PointerFX.tsx) is one delegated listener that writes CSS custom
 properties; every pixel of movement happens in CSS. Cards tilt in 3D and carry a light that tracks
 the cursor, and the primary CTA leans toward the pointer. Gated on
-`(hover: hover) and (pointer: fine)`, so a phone never executes a line of it. The element's rect is
+`(hover: hover) and (pointer: fine)`, so a phone never downloads it. The element's rect is
 cached on enter rather than measured per move — writing custom properties invalidates layout, and
 re-measuring every frame is the usual way an effect like this turns into jank.
 
@@ -171,16 +170,14 @@ re-measuring every frame is the usual way an effect like this turns into jank.
 availability badge, driven by an `@property`-registered angle so it can actually interpolate. That one
 repaints every frame, so it runs three laps and rests (another lap on hover) instead of looping
 forever. Also a band of light crossing the hero grid, and two counter-scrolling tech lanes. The two
-large blurred hero washes hold still below the `sm` breakpoint.
+large soft hero washes hold still below the `sm` breakpoint.
 
 The headline assembles word by word out of per-word clipping masks
 ([`SplitWords`](src/components/ui/SplitWords.tsx)) on CSS `animation-delay` — transform only, no
 blur, and no waiting for hydration.
 
-**Framer Motion** is left with exactly one job: the mobile menu
-([`MobileMenu`](src/components/layout/MobileMenu.tsx)), which needs a real enter *and* exit sequence
-with staggered children. It is code-split via `next/dynamic` and downloaded only when a visitor first
-opens the menu, so it never touches the initial page load.
+There is no animation library. The mobile menu ([`MobileMenu`](src/components/layout/MobileMenu.tsx))
+enters and exits in CSS, and is code-split so it downloads when a visitor first opens it.
 
 Everything animates transform and opacity only, on one easing curve
 (`cubic-bezier(0.16, 1, 0.3, 1)`). Two effects were cut after measuring rather than kept for show: a

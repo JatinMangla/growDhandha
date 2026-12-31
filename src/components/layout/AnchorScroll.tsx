@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 /**
@@ -17,6 +18,44 @@ import { useEffect } from 'react';
  * under `prefers-reduced-motion`), so this does not need to check for it.
  */
 export function AnchorScroll() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    // Left alone, each section swaps its placeholder for its real height as it
+    // is scrolled to, and the page visibly jumps. So from the first sign of a
+    // visitor, render them ahead of the scroll, one per idle period so no
+    // single task is long. Not simply after load: that was measured adding
+    // ~130 ms of blocking time to the homepage.
+    let idle = 0;
+    const canIdle = typeof window.requestIdleCallback === 'function';
+    const schedule = (fn: () => void) => {
+      idle = canIdle ? window.requestIdleCallback(fn, { timeout: 1000 }) : window.setTimeout(fn, 100);
+    };
+    const pending = Array.from(document.querySelectorAll<HTMLElement>('.defer-render'));
+    const releaseNext = () => {
+      const section = pending.shift();
+      if (!section) return;
+      section.style.contentVisibility = 'visible';
+      schedule(releaseNext);
+    };
+    const signals = ['pointermove', 'touchstart', 'wheel', 'keydown', 'scroll'] as const;
+    const stopListening = () => {
+      for (const signal of signals) window.removeEventListener(signal, onActivity);
+    };
+    const onActivity = () => {
+      stopListening();
+      schedule(releaseNext);
+    };
+    for (const signal of signals) window.addEventListener(signal, onActivity, { passive: true });
+
+    return () => {
+      stopListening();
+      if (canIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+    // Client-side navigation brings in new sections.
+  }, [pathname]);
+
   useEffect(() => {
     const root = document.documentElement;
     const release = () => root.classList.add('anchors-released');

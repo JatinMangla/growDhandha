@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
-import { CardFx } from '@/components/ui/PointerFX';
+import { CardFx } from '@/components/ui/CardFx';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { services } from '@/data/services';

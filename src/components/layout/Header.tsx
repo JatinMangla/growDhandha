@@ -10,8 +10,7 @@ import { cn } from '@/lib/utils';
 import { ThemeToggle } from './ThemeToggle';
 
 /**
- * The animated panel — and the animation library with it — is downloaded only
- * once a visitor actually opens the menu. Its links are already in the DOM in
+ * The panel is downloaded only once a visitor actually opens the menu. Its links are already in the DOM in
  * the desktop nav and the footer, so nothing is lost for crawlers.
  */
 const MobileMenu = dynamic(() => import('./MobileMenu').then((mod) => mod.MobileMenu), {
@@ -76,9 +75,10 @@ export function Header() {
   return (
     <header
       className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-entrance',
+        'fixed inset-x-0 top-0 z-50 transition-colors duration-300 ease-entrance',
         scrolled
-          ? 'border-b border-line bg-bg/85 backdrop-blur-xl supports-[backdrop-filter]:bg-bg/70'
+          ? // Solid, not backdrop-blurred: a blur re-blurs the page behind it on every scroll frame.
+            'border-b border-line bg-bg'
           : 'border-b border-transparent bg-transparent',
       )}
     >
