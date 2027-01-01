@@ -26,17 +26,15 @@ const isDev = process.env.NODE_ENV === 'development';
  */
 const umamiScript = UMAMI_SCRIPT_ORIGIN;
 const umamiConnect = [UMAMI_SCRIPT_ORIGIN, ...UMAMI_COLLECT_ORIGINS].join(' ');
-// Vercel's preview toolbar and comments; production pages never load it.
-const vercelLive = 'https://vercel.live';
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${umamiScript} ${vercelLive}${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' ${umamiScript}${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${umamiConnect} ${vercelLive}${isDev ? ' ws:' : ''}`,
-  `frame-src ${vercelLive}`,
+  `connect-src 'self' ${umamiConnect}${isDev ? ' ws:' : ''}`,
+  "frame-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
   "base-uri 'self'",
@@ -44,7 +42,7 @@ const contentSecurityPolicy = [
   ...(isDev ? [] : ['upgrade-insecure-requests']),
 ].join('; ');
 
-// Security headers. Applied to every route; Vercel serves these on the edge.
+// Security headers. Applied to every route.
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: contentSecurityPolicy },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },

@@ -313,21 +313,15 @@ always says everything is new. **Bump `contentUpdatedAt` when you edit real cont
 
 ---
 
-## Deploying to Vercel
+## Deploying
 
-The repo is Vercel-ready — [`vercel.json`](vercel.json) pins the Mumbai region (`bom1`) so the site is
-fast for Indian visitors, and security headers — including a Content-Security-Policy — are set in
-[`next.config.ts`](next.config.ts). Adding any third-party script or service means adding its origin to
-that policy; the browser console names anything it blocks.
+The site runs on **Netlify's** free plan, which allows commercial use. Merging to `main` builds and
+publishes it; a failed build leaves the previous version live. There are no pull request previews. Set
+the variables below in Netlify for the **production** context, then redeploy.
 
-> **Plan note.** Vercel's free Hobby plan is for non-commercial use only. A business site — this one, or
-> a client's — belongs on Vercel Pro, or on Cloudflare Pages / Netlify, whose free tiers allow
-> commercial use.
-
-1. Go to [vercel.com/new](https://vercel.com/new) and import this GitHub repository.
-2. Framework preset: **Next.js** (auto-detected). No build settings to change.
-3. Add the environment variables below under **Settings → Environment Variables**.
-4. Deploy. Every push to `main` then deploys automatically, and every pull request gets a preview URL.
+Security headers, including a Content-Security-Policy, are set in [`next.config.ts`](next.config.ts).
+Adding any third-party script or service means adding its origin to that policy; the browser console
+names anything it blocks.
 
 ### Environment variables
 
@@ -343,14 +337,14 @@ that policy; the browser console names anything it blocks.
 | `GITHUB_TOKEN`                         | no       | Lifts the GitHub rate limit for "Recently shipped"       |
 
 `NEXT_PUBLIC_SITE_URL` must be set correctly in production — canonical tags, the sitemap, `robots.txt`
-and OG image URLs are all built from it. If it is missing, the site falls back to Vercel's own
-production URL rather than to localhost, so a forgotten variable degrades instead of breaking; set it
+and OG image URLs are all built from it. If it is missing, the site falls back to the
+host's own production URL rather than to localhost, so a forgotten variable degrades instead of breaking; set it
 anyway once a custom domain is attached, because only this value knows the real domain.
 
 ### Custom domain
 
-Vercel → **Settings → Domains** → add the domain, then point the registrar at Vercel's nameservers or
-add the `A` / `CNAME` records Vercel shows. HTTPS is issued automatically.
+The domain is attached in Netlify, and its DNS stays at Hostinger because the mail records live in the
+same zone. Don't move the nameservers. Records and checks: `docs/NETLIFY-MIGRATION.md`.
 
 ---
 

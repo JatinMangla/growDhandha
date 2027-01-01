@@ -96,6 +96,8 @@ test.describe('on-page SEO', () => {
   });
 
   test('every page has a fitting title, a description, one h1, a self canonical, and is indexable', async ({ page }) => {
+    // Walks every page in one test: about 7s alone, but close to the 30s limit on a busy machine.
+    test.slow();
     const titles = new Map<string, string>();
     for (const path of INDEXABLE) {
       await page.goto(path);
