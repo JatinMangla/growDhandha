@@ -27,7 +27,7 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
   env-var change, or anything that can take the live site down still gets asked first — the
   2026-12-09 outage in `docs/NETLIFY-MIGRATION.md` is why.
 - Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript strict, Tailwind 3.
-  No animation library. Tests: Vitest 3 (unit/route), Playwright + axe (browser), Lighthouse CI.
+  No animation library. Tests: Vitest 4 (unit/route), Playwright + axe (browser), Lighthouse CI.
 - Pages: `/`, `/hi` (Hindi), `/services` plus six `/services/[id]`, `/pricing`, `/blog`,
   `/blog/[slug]`, `/about`, `/partners` (for agencies), `/privacy`, plus generated `/llms.txt`, `/llms-full.txt`, `*.md`,
   sitemap, robots, manifest, icons and OG images.
@@ -60,11 +60,10 @@ only warns on performance.
   or with a Python script saved to the scratchpad. Bash heredocs and PowerShell `Set-Content` have
   mangled text or added a BOM.
 - PowerShell: `measure` is a built-in alias, so don't name a function that.
-- **Local Node is 26.14.0** (checked 2026-12-08; this file long said 20.16, which was stale). The
-  Node half of the Vitest 3 → 4 block is therefore gone. **npm is still 10.8.1**, though — Node 26
-  normally ships npm 11, so an older npm is shadowing it on PATH — and the npm 10.8 arborist bug
-  (`reading 'edgesOut'`, in vitest's optional peer set) may still bite. Try
-  `npm install -D vitest@^4.1.11`; if it fails that way, update npm first.
+- **Local Node is 26.14.0, but npm is still 10.8.1**, and npm 10.8 cannot change this dependency tree:
+  `npm install <anything>` can die with `reading 'edgesOut'`. Use the npm 11 in the contained tools
+  folder (below) for any dependency change: `C:\Users\<user>\.local-tools\node_modules\.bin\npm.cmd`.
+  That is how Vitest 3 → 4 went in on 2027-01-01. Plain `npm run …` is fine on 10.8.1.
 - **`npm install -g` does not work here.** It fails `EPERM: operation not permitted, lstat
   'C:\Users\Administrator\AppData'`, and the npm prefix is `C:\Program Files\nodejs`, which needs
   Administrator. Install a CLI tool into a contained directory instead — it changes no global
@@ -464,9 +463,8 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
 
 ## Owner checklist (things only Jatin can do; ask about progress)
 
-1. [x] Node is already **26.14.0** locally (checked 2026-12-08), so nothing to install.
-   [ ] Still open: `npm install -D vitest@^4.1.11`. npm is still 10.8.1, so the arborist bug may
-   persist — see the environment notes.
+1. [x] Node is **26.14.0** locally, and Vitest 4 is installed (2027-01-01, using npm 11; see the
+   environment notes).
 2. [x] Merge the `finish-followups` PR. [x] Merge the `seo-playbook` PR (#4, `6ed6977`).
    [x] Close PR #1 (closed, not merged, as decided below).
 3. [x] Umami: site created and `NEXT_PUBLIC_UMAMI_WEBSITE_ID` set in Vercel (Production). The
@@ -544,8 +542,9 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
     Mangla").
 13. [ ] Publish new blog posts on different dates, one every 1–2 weeks. All five current posts
     share 2026-09-02.
-14. [ ] Merge `/partners`. The owner confirmed on 2026-12-07 that they are authorised to use the
-    Mera Monitor work there. Check the terms in `partnerTerms` before merging.
+14. [x] `/partners` is merged and live (checked 2027-01-01). The owner confirmed on 2026-12-07 that
+    they are authorised to use the Mera Monitor work there.
+    [ ] Still worth the owner's read: the default terms in `partnerTerms`.
 
 ## Code follow-ups (none blocking)
 
