@@ -133,8 +133,8 @@ Not blocking anything, and unchanged by the migration:
   file is empty, which is correct. Never invent one.
 - The **first backlinks**. GitHub links are all `nofollow`, so they bring visitors but no ranking
   authority. The plan is in `docs/SEO-PLAYBOOK.md`.
-- **Blog posts on different dates.** All five current posts share 2026-09-02, which looks like
-  what it is.
+- **Blog posts on different dates.** The first five share 2026-09-02. A sixth went out on
+  2027-01-02; aim for one every week or two.
 - A **native Hindi speaker** to read `/hi`.
 - Decide whether the "Most chosen" and "Available for new projects" badges are true, and settle on
   one brand name — the manifest says "growDhandha", the site says "Jatin Mangla".

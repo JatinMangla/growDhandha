@@ -23,6 +23,7 @@ const INDEXABLE = [
   '/services/crm',
   '/services/custom-software',
   '/services/ai-features',
+  '/blog/what-is-a-crm-for-small-business',
   '/blog/what-a-business-website-costs-in-india',
   '/blog/website-or-mobile-app-which-first',
   '/blog/get-your-business-on-google-free',

@@ -174,7 +174,7 @@ homepage.
 
 | Source | Status | Notes |
 |---|---|---|
-| Life portfolio (life-puce-kappa.vercel.app) | ☐ | Owner controls it. Link to `/services` with anchor text like "websites and software for small businesses". |
+| Life portfolio (life-puce-kappa.vercel.app) | ☐ | On hold: the portfolio leaves growDhandha out by the owner's choice. If that changes, link to `/services` with anchor text like "websites and software for small businesses". |
 | GitHub profile README and showcased repo READMEs | ☐ | "Built by Jatin Mangla — [web & app development](…/services)". `nofollow`, like everything on GitHub, so this is for discovery and referrals, not authority. The repo About box already points at `/services`. |
 | LinkedIn (Featured section and About) | ☐ | Mostly nofollow, but it sends people and helps entity recognition. |
 | Google Business Profile website field | ☐ | Service area, no address. |
@@ -205,7 +205,7 @@ each with a money page as its hub.
 | Cluster | Hub (money page) | Existing articles | Next articles (from `plannedTopics` and search demand) |
 |---|---|---|---|
 | Websites | `/services/business-website` | Cost in India · Website vs app · Google Business Profile · 6 questions | The real cost of a "free" website builder · Designer or developer? |
-| Business software | `/services/inventory-billing`, `/services/crm`, `/services/custom-software` | Billing software vs Excel | What a CRM actually is, in shopkeeper language · GST invoicing software: what to check |
+| Business software | `/services/inventory-billing`, `/services/crm`, `/services/custom-software` | Billing software vs Excel · What is a CRM? | GST invoicing software: what to check |
 | Apps and AI | `/services/mobile-app`, `/services/ai-features` | Website vs app | When an app is worth it for a small shop · Where AI actually saves a small business time |
 
 Rules for every new article:
