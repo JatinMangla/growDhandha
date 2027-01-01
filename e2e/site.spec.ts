@@ -23,6 +23,7 @@ const INDEXABLE = [
   '/services/crm',
   '/services/custom-software',
   '/services/ai-features',
+  '/blog/what-is-a-crm-for-small-business',
   '/blog/what-a-business-website-costs-in-india',
   '/blog/website-or-mobile-app-which-first',
   '/blog/get-your-business-on-google-free',
@@ -77,6 +78,13 @@ test.describe('every page', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
         await page.goto(path);
+
+        // Lay out the deferred sections first. While they hold 900px placeholders, axe can
+        // place a button from one section behind text in another and report its colour.
+        await page.evaluate(async () => {
+          document.documentElement.classList.add('anchors-released');
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
 
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

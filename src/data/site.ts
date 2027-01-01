@@ -129,7 +129,7 @@ export function whatsappLink(message: string): string {
  * that always says everything is new, which costs credibility on exactly the
  * freshness signal we want to be trusted on.
  */
-export const contentUpdatedAt = '2026-12-30';
+export const contentUpdatedAt = '2027-01-02';
 
 /** When /privacy last changed in substance — bump it when the practices do. */
 export const privacyUpdatedAt = '2026-09-24';

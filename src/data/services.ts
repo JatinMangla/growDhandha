@@ -98,7 +98,7 @@ export const services: Service[] = [
       summary: `A simple CRM built around how you already work: every customer and enquiry in one list, follow-up reminders, staff logins. Fixed quote, from ${customFrom}.`,
       intro: [
         'Enquiries arrive on WhatsApp, by phone and in person, and the follow-up lives in someone’s memory or a diary. A simple CRM puts every customer, enquiry and follow-up in one list the whole business can see, so nobody is forgotten and nothing depends on one person’s phone.',
-        'It is built around how you already work: the fields you actually use, reminders for the follow-ups you already try to make, and an export to Excel whenever you want your data. If your enquiries are still manageable in a spreadsheet, [that may be enough for now](/blog/billing-software-vs-excel).',
+        'It is built around how you already work: the fields you actually use, reminders for the follow-ups you already try to make, and an export to Excel whenever you want your data. If your enquiries are still manageable in a spreadsheet, [that may be enough for now](/blog/what-is-a-crm-for-small-business).',
       ],
       forWho: [
         'Businesses losing track of enquiries across WhatsApp chats and notebooks',
@@ -107,7 +107,7 @@ export const services: Service[] = [
       ],
       tierIds: ['custom'],
       faqIds: ['timeline', 'payment', 'after-launch'],
-      postSlugs: ['billing-software-vs-excel', 'questions-to-ask-a-web-developer'],
+      postSlugs: ['what-is-a-crm-for-small-business', 'billing-software-vs-excel', 'questions-to-ask-a-web-developer'],
     },
   },
   {
