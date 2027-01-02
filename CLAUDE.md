@@ -532,16 +532,21 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    [ ] Still open: a Google Business Profile (service area, no address).
 8b. [ ] Earn the first links, following the backlink table in `docs/SEO-PLAYBOOK.md`. Note that
    **GitHub links are all `nofollow`** (verified), READMEs included, so they bring visitors but no
-   authority — the Life portfolio is the only one he controls that would pass any.
-9. [ ] Add `showcase` topics on GitHub, and project screenshots in `public/projects/`.
+   authority — the Life portfolio is the only one he controls that would pass any. **But that repo's
+   `CLAUDE.md` says growDhandha is deliberately not on the portfolio, by the owner's choice**, so
+   don't add the link unless he changes his mind.
+9. [x] `showcase` topic added to `growDhandha` and `Life` (2027-01-02). Tag more repos any time.
+   [ ] Project screenshots: demo screenshots were tried on 2027-01-02 and left out. The card banner
+   is only 128–144px tall, so a screenshot shows a cut-off toolbar with the labels on top of it. It
+   needs a taller banner first, which is a design decision.
 10. [ ] A photo of Jatin (then add it to the hero or WhyMe section), and real testimonials in
     `src/data/testimonials.ts`.
 11. [ ] A native Hindi speaker should read `/hi`.
 12. [ ] Decide whether the "Most chosen" and "Available for new projects" badges are true, what the
     Mon–Sat 10–8 hours should be, and on one brand name ("growDhandha" in the manifest vs "Jatin
     Mangla").
-13. [ ] Publish new blog posts on different dates, one every 1–2 weeks. All five current posts
-    share 2026-09-02.
+13. [ ] Keep publishing blog posts, one every 1–2 weeks, never batched. The first five share
+    2026-09-02; "What is a CRM?" followed on 2027-01-02, so the next is due 9–16 January.
 14. [x] `/partners` is merged and live (checked 2027-01-01). The owner confirmed on 2026-12-07 that
     they are authorised to use the Mera Monitor work there.
     [ ] Still worth the owner's read: the default terms in `partnerTerms`.

@@ -22,6 +22,94 @@ const customFrom = tier('custom').price.replace(/^From /, '');
  */
 export const posts: Post[] = [
   {
+    slug: 'what-is-a-crm-for-small-business',
+    title: 'What is a CRM? Explained in shopkeeper language',
+    description:
+      'A CRM is a shared list of customers, what each one asked for, and who must call them next. How to tell if your business needs one yet.',
+    publishedAt: '2027-01-02',
+    updatedAt: '2027-01-02',
+    readingMinutes: 4,
+    tags: ['crm', 'customers', 'small business'],
+    answer:
+      'A CRM is one shared list of your customers that shows what each person asked for, what you told them, and who has to call them next. You need one when enquiries are being forgotten, not before.',
+    body: [
+      {
+        kind: 'paragraph',
+        text: 'CRM stands for customer relationship management, which explains nothing. Think of the diary next to the phone instead: name, number, what they wanted, "call back on Tuesday". A CRM is that diary, except that everyone in the business can open it at once, and it tells you when Tuesday arrives.',
+      },
+      { kind: 'heading', text: 'The problem it solves' },
+      {
+        kind: 'paragraph',
+        text: 'Say someone messages on WhatsApp asking for a price. You reply. They say they will think about it. Ten other chats arrive, and that one slides down the screen. Nobody decided to ignore that customer. There was simply nothing to remind you.',
+      },
+      {
+        kind: 'paragraph',
+        text: 'The same thing happens when a member of staff takes a call while you are out, or leaves the job with the customer chats on their own phone. The information existed. The business just did not have it.',
+      },
+      { kind: 'heading', text: 'What is actually inside one' },
+      {
+        kind: 'list',
+        items: [
+          'A customer list: name, number, and the few details you really use.',
+          'A history for each person: what they asked, what you quoted, what they bought.',
+          'A stage for each enquiry, such as new, quoted, won or lost.',
+          'A reminder with a date and a name on it, so each follow-up belongs to someone.',
+          'Separate staff logins, so you can see who spoke to whom.',
+        ],
+      },
+      {
+        kind: 'paragraph',
+        text: 'That is the useful core. Many products add a great deal more, and a small business can safely ignore most of it.',
+      },
+      { kind: 'heading', text: 'When you do not need one' },
+      {
+        kind: 'paragraph',
+        text: 'If one person handles every enquiry and nothing slips, a notebook is fine. The next step up is a shared spreadsheet with four columns: name, number, what they want, and next follow-up date. Sort it by that date every morning. It costs nothing, and it will show you whether your team keeps such a list up to date at all.',
+      },
+      {
+        kind: 'callout',
+        text: 'Try the spreadsheet for a month first. If nobody fills it in, a CRM will sit empty too. The habit matters more than the software.',
+      },
+      { kind: 'heading', text: 'The signs that you do' },
+      {
+        kind: 'list',
+        items: [
+          'A customer says "I messaged you last week" and you cannot find it.',
+          'Two people call the same customer, or each assumes the other one did.',
+          'You cannot say how many enquiries came in last month, or how many became orders.',
+          'Customer history lives on one person’s phone.',
+          'The shared spreadsheet works, but people keep overwriting each other.',
+        ],
+      },
+      {
+        kind: 'paragraph',
+        text: 'If your trouble is bills and stock rather than enquiries, that is a different tool. Start with [billing software or an Excel sheet](/blog/billing-software-vs-excel).',
+      },
+      { kind: 'heading', text: 'Ready-made or built for you?' },
+      {
+        kind: 'paragraph',
+        text: 'Try a ready-made CRM first. Many offer a free plan or a trial, and if one suits how you work, you should use it. Before you commit, check three things: what it costs per person per month as your team grows, whether you can export your whole customer list, and whether your staff can add an entry from a phone in under a minute.',
+      },
+      {
+        kind: 'paragraph',
+        text: `Having one built makes sense when the ready-made ones force you to work their way, or when it has to connect to your billing or website. [A CRM built around your business](/services/crm) starts at ${customFrom} with me, and you own it. Whoever you choose, ask [these six questions](/blog/questions-to-ask-a-web-developer) before paying.`,
+      },
+      {
+        kind: 'qa',
+        question: 'What is a CRM in simple words?',
+        answer:
+          'A CRM is a shared customer diary. It keeps every customer and enquiry in one list, with what they asked for, what you told them, and a reminder for the next follow-up. Everyone in the business can see the same list.',
+      },
+      {
+        kind: 'qa',
+        question: 'Does a small shop need a CRM?',
+        answer:
+          'Not if one person handles every enquiry and nothing is forgotten. A CRM becomes useful when several people deal with customers, when follow-ups are being missed, or when customer history sits on one person’s phone. A shared spreadsheet is a good free step in between.',
+      },
+    ],
+  },
+
+  {
     slug: 'what-a-business-website-costs-in-india',
     title: 'What a business website should actually cost in India',
     description:
@@ -310,7 +398,7 @@ export const posts: Post[] = [
       },
       {
         kind: 'paragraph',
-        text: 'If all four are true, keep the spreadsheet and spend the money elsewhere. A [website](/services/business-website) will do more for you than billing software will.',
+        text: 'If all four are true, keep the spreadsheet and spend the money elsewhere. A [website](/services/business-website) will do more for you than billing software will. And if the spreadsheet is really a list of enquiries to call back, [what you are missing is a CRM](/blog/what-is-a-crm-for-small-business), not billing software.',
       },
       { kind: 'heading', text: 'The signals that you have outgrown it' },
       {
@@ -446,7 +534,6 @@ export function getPost(slug: string): Post | undefined {
 
 /** Topics queued next — shown on the listing so the page is never a dead end. */
 export const plannedTopics: string[] = [
-  'What a CRM actually is, in shopkeeper language',
   'How to write a page that Google and AI assistants will quote',
   'Do you need a designer, or just a developer with taste?',
   'The real cost of a "free" website builder',
