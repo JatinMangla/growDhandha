@@ -524,7 +524,12 @@ production now. It stays: `grow-dhandha.netlify.app` is still the host used to v
 before DNS moves, and the next thing Netlify injects may not be a comment. Don't delete it because
 production looks clean — production looks clean *because* the domain is custom.
 
-### 5. Afterwards
+### 5. Afterwards — **done 2027-01-02**
+
+Both domains were removed from the Vercel project and the project was deleted, at the owner's
+request and about a week before the planned date. `vercel.live`, `vercel.json` and the README's
+Vercel section went in the same PR (#37). `legacyHosts` stays: it is inert and its tests pass. The
+original plan is kept below for the reasoning; **the Vercel rollback it describes is gone.**
 
 - **Leave the custom domain attached to Vercel for now.** The original instruction here was to
   remove it immediately, which was wrong: **it is the rollback path.** Rolling DNS back to Vercel
@@ -553,7 +558,7 @@ production looks clean — production looks clean *because* the domain is custom
 - [ ] **`RESEND_API_KEY` and `CONTACT_TO_EMAIL` on Netlify.** Still unset, so the enquiry backup
       email is off: a visitor who fills the form but never presses send in WhatsApp is lost. The
       cross-origin `/api/contact` check answering **204** rather than 403 is the live tell.
-      Only the owner can do it — both are `type: sensitive` on Vercel, which is write-only.
+      Only the owner can do it: it needs a key from their Resend account.
 - [x] **Analytics still collect from the new host.** Verified in a real browser on
       `jatinmangla.in` after the cutover: `cloud.umami.is/script.js` 200 and
       `POST https://gateway.umami.is/api/send` **200**, with no CSP violation. The dashboard's own

@@ -16,9 +16,9 @@ selling to Indian small businesses. It has one job: turn a visitor into a WhatsA
 
 - Live: **https://jatinmangla.in**, bought 2026-12-03 and primary since 2026-12-04. **Served by
   Netlify since the DNS cutover on 2026-12-09** (project `grow-dhandha`); it was on Vercel
-  (`bom1`) before that. `www` now 301s to the apex from Netlify, and the old
-  `grow-dhandha-three.vercel.app` still 308s to it from Vercel, which is why that project is kept
-  for about 30 days. See `docs/NETLIFY-MIGRATION.md` and checklist item 6 for what is left.
+  (`bom1`) before that. `www` now 301s to the apex from Netlify. **The Vercel project was deleted on
+  2027-01-02** at the owner's request, so `grow-dhandha-three.vercel.app` is a 404 and there is no
+  Vercel rollback any more: recover by republishing an earlier Netlify deploy.
 - Repo: https://github.com/JatinMangla/growDhandha. **Pushing to `main` deploys production.**
   Work on a branch and open a PR, then **merge it yourself once CI is green** — the owner asked for
   this on 2026-12-09 ("you dont need my help to approve the merge"), because waiting on a merge
@@ -484,19 +484,18 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    (Enable button over demo data), and Speed Insights has no off switch on Hobby — it is every
    project's default and collects nothing here. See "What is actually switched on" above before
    re-opening either question.
-4. [x] **Resend is already live on Vercel** — `RESEND_API_KEY` and `CONTACT_TO_EMAIL` are both set
-   in Production (confirmed 2026-12-08; this box was wrongly left unticked). Both are
-   `type: sensitive` there, which is **write-only** — the API returns an empty value even to the
-   account owner, so nobody can read them back and `CONTACT_TO_EMAIL`'s actual value is unknown.
-   Don't assume it is `hi@jatinmangla.in`; that is what it *should* be, not what was typed.
-   [ ] Still open: **set both on Netlify before the DNS cutover**, or the lead-backup email stops
-   silently. `/api/contact` answering 204 instead of 403 cross-origin is the tell — see
-   `docs/NETLIFY-MIGRATION.md`.
+4. [ ] **Resend is not set up on Netlify**, so the enquiry backup email is off. The owner sets
+   `RESEND_API_KEY` and `CONTACT_TO_EMAIL` there, then redeploy. `/api/contact` answering 204
+   instead of 403 cross-origin is the tell. The values that were on Vercel went with that project.
+   Checked in Resend on 2027-01-02: no domain is added, and the old `growDhandha` key shows **no
+   activity**, so that key appears never to have sent an enquiry. Make a new key with sending
+   access only. Until a domain is verified, `CONTACT_TO_EMAIL` must be the Resend account's own
+   address.
    [ ] Still open: `CONTACT_FROM_EMAIL` on the verified sending domain `send.jatinmangla.in`
    (see "Business email").
 5. [x] CareerPilot-AI: production `AUTH_PASSWORD` changed and the default removed (2026-09-26,
    recorded in that repo's `docs/PROJECT-STATUS.md`).
-6. [ ] **Vercel Hobby is non-commercial only** — Vercel's own docs, re-checked 2026-12-08. The
+6. [x] **Vercel Hobby is non-commercial only** — Vercel's own docs, re-checked 2026-12-08. The
    decision (2026-12-08) is **Netlify's free tier**, which permits commercial use and has a
    first-party Next.js runtime, so ISR and `next/image` keep working. Cloudflare was rejected:
    OpenNext needs a KV/R2 binding for ISR, `next/image` is reported broken on Workers, and its
@@ -513,10 +512,8 @@ all `PASS` in a real Gmail delivery test on 2026-12-05):
    of HTTPS downtime because the certificate never appeared. Full verification and both attempts
    are in the runbook's step 4. All mail records survived both writes (12/12 on
    `scripts/verify-dns-cutover.mjs`).
-   [ ] Still open, and deliberately deferred while the Vercel project lives: the custom domain
-   stays attached to Vercel as the **rollback path**, `vercel.live` stays in the CSP because Vercel
-   still builds PR previews, and `README.md`'s "Deploying to Vercel" section stays accurate for
-   now. Runbook step 5.
+   [x] **Vercel retired on 2027-01-02:** both domains removed, the project deleted, and
+   `vercel.live`, `vercel.json` and the README's Vercel section removed from the repo.
    [ ] Still open and **the owner's**: the Resend variables (item 4). `/api/contact` answering
    **204** rather than 403 to a cross-origin POST is the live tell that the enquiry backup email
    is off.

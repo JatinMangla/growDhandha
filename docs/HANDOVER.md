@@ -12,7 +12,7 @@ Written 2026-12-09, at the end of the move off Vercel. Plain language on purpose
 |---|---|
 | Address | **https://jatinmangla.in** |
 | Hosting | **Netlify**, free plan, project `grow-dhandha` |
-| Before 2026-12-09 | Vercel (still kept, see below) |
+| Before 2026-12-09 | Vercel (project deleted 2027-01-02) |
 | Code | https://github.com/JatinMangla/growDhandha |
 | How it deploys | Merge to `main` → Netlify builds and publishes, automatically |
 | Analytics | Umami Cloud, free plan |
@@ -47,27 +47,23 @@ interested.** On a site whose only other lead path is that WhatsApp tap, that is
 `src/app/api/contact/route.ts:43`, which short-circuits before the origin check when they are unset.
 `/privacy` also drops a paragraph while they are missing, so the page stays truthful either way.
 
-**Why nobody else can do it.** Both values are stored on Vercel as `type: sensitive`, which is
-write-only: the API returns an empty string even to the account owner, and there is no decrypt. So
-the values cannot be copied across by anyone, including Claude. Do **not** assume
-`CONTACT_TO_EMAIL` is `hi@jatinmangla.in` — that is what `CLAUDE.md` says it *should* be, not what
-was actually typed.
+**Why it needs the owner.** It needs an API key from the owner's Resend account, and Claude does not
+handle keys. In Resend, create a key with **sending access** only. No domain is verified there yet,
+so `CONTACT_TO_EMAIL` has to be the address that Resend account was opened with. The older
+`growDhandha` key showed no activity when checked on 2027-01-02, so that key appears never to have
+sent an enquiry, even on Vercel.
 
 ---
 
-## Vercel: leave it alone until about 2027-01-08
+## Vercel: gone since 2027-01-02
 
-The Vercel project still exists and the domain is still attached to it. That is deliberate, for two
-reasons:
+The old Vercel project was deleted at the owner's request, and the leftover Vercel settings were
+removed from the code. Two things follow from that:
 
-1. **Old links.** `grow-dhandha-three.vercel.app` was the only public address until 2026-12-04 and
-   still forwards every path to the real domain. Deleting the project breaks those links.
-2. **It is the undo button.** Pointing DNS back to Vercel takes about three minutes — but only
-   while the domain is still attached to that project. That option is worth more than tidiness.
-
-After about 30 days, in this order: remove the domain from Vercel, delete the project, then drop
-`vercel.live` from the CSP in `next.config.ts` (three lines), then fix the "Deploying to Vercel"
-section in `README.md`. Full detail in step 5 of `docs/NETLIFY-MIGRATION.md`.
+1. **Old `grow-dhandha-three.vercel.app` links no longer work.** They used to forward to the real
+   domain.
+2. **Switching DNS back to Vercel is no longer the undo button.** If a release breaks the site, open
+   the project in Netlify, go to Deploys, pick the last good one and publish it again.
 
 ---
 
